@@ -1,10 +1,7 @@
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
-
-local LocalPlayer = Players.LocalPlayer
 
 local CustomUI = {}
 CustomUI.__index = CustomUI
@@ -223,8 +220,8 @@ local ScreenGui = Create("ScreenGui", {
 
 local NotifyContainer = Create("Frame", {
     Name = "Notifications",
-    Size = UDim2.new(0, 280, 1, -20),
-    Position = UDim2.new(1, -290, 0, 10),
+    Size = UDim2.new(0, 240, 1, -20),
+    Position = UDim2.new(1, -250, 0, 10),
     BackgroundTransparency = 1,
     Parent = ScreenGui
 }, {
@@ -232,7 +229,7 @@ local NotifyContainer = Create("Frame", {
         FillDirection = Enum.FillDirection.Vertical,
         VerticalAlignment = Enum.VerticalAlignment.Bottom,
         HorizontalAlignment = Enum.HorizontalAlignment.Right,
-        Padding = UDim.new(0, 8),
+        Padding = UDim.new(0, 6),
         SortOrder = Enum.SortOrder.LayoutOrder
     })
 })
@@ -266,7 +263,7 @@ end
 function CustomUI:Notify(title, message, duration, iconName)
     duration = duration or 3
     local notifFrame = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 58),
+        Size = UDim2.new(1, 0, 0, 52),
         BackgroundTransparency = 0.05,
         ClipsDescendants = true,
         Parent = NotifyContainer
@@ -283,8 +280,8 @@ function CustomUI:Notify(title, message, duration, iconName)
     RegisterTheme(stroke, "Color", "Accent")
 
     local iconImg = Create("ImageLabel", {
-        Size = UDim2.new(0, 20, 0, 20),
-        Position = UDim2.new(0, 12, 0.5, -10),
+        Size = UDim2.new(0, 18, 0, 18),
+        Position = UDim2.new(0, 10, 0.5, -9),
         BackgroundTransparency = 1,
         Image = GetIcon(iconName or "bell"),
         Parent = notifFrame
@@ -292,12 +289,12 @@ function CustomUI:Notify(title, message, duration, iconName)
     RegisterTheme(iconImg, "ImageColor3", "Accent")
 
     local titleLabel = Create("TextLabel", {
-        Size = UDim2.new(1, -48, 0, 18),
-        Position = UDim2.new(0, 40, 0, 8),
+        Size = UDim2.new(1, -42, 0, 16),
+        Position = UDim2.new(0, 35, 0, 7),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
         Text = tostring(title or "Notification"),
-        TextSize = 13,
+        TextSize = 12,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
         Parent = notifFrame
@@ -305,12 +302,12 @@ function CustomUI:Notify(title, message, duration, iconName)
     RegisterTheme(titleLabel, "TextColor3", "Text")
 
     local descLabel = Create("TextLabel", {
-        Size = UDim2.new(1, -48, 0, 22),
-        Position = UDim2.new(0, 40, 0, 26),
+        Size = UDim2.new(1, -42, 0, 20),
+        Position = UDim2.new(0, 35, 0, 23),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
         Text = tostring(message or ""),
-        TextSize = 11,
+        TextSize = 10,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextWrapped = true,
         Parent = notifFrame
@@ -325,7 +322,7 @@ function CustomUI:Notify(title, message, duration, iconName)
     })
     RegisterTheme(progressBar, "BackgroundColor3", "Accent")
 
-    notifFrame.Position = UDim2.new(1, 300, 0, 0)
+    notifFrame.Position = UDim2.new(1, 260, 0, 0)
     Tween(notifFrame, 0.3, { Position = UDim2.new(0, 0, 0, 0) })
     Tween(progressBar, duration, { Size = UDim2.new(0, 0, 0, 2) })
 
@@ -347,12 +344,14 @@ end
 function CustomUI:CreateWindow(titleText, iconName)
     local WindowObj = {}
     local isMinimized = false
-    local expandedHeight = 330
+    local windowWidth = 275
+    local collapsedHeight = 36
+    local expandedHeight = 290
 
     local MainFrame = Create("Frame", {
         Name = "MainWindow",
-        Size = UDim2.new(0, 340, 0, expandedHeight),
-        Position = UDim2.new(0.5, -170, 0.5, -165),
+        Size = UDim2.new(0, windowWidth, 0, expandedHeight),
+        Position = UDim2.new(0, 16, 0, 65),
         ClipsDescendants = true,
         Parent = ScreenGui
     }, {
@@ -369,8 +368,9 @@ function CustomUI:CreateWindow(titleText, iconName)
 
     local TopBar = Create("Frame", {
         Name = "TopBar",
-        Size = UDim2.new(1, 0, 0, 38),
+        Size = UDim2.new(1, 0, 0, collapsedHeight),
         BorderSizePixel = 0,
+        ZIndex = 2,
         Parent = MainFrame
     }, {
         Create("UICorner", { CornerRadius = UDim.new(0, 10) })
@@ -381,6 +381,7 @@ function CustomUI:CreateWindow(titleText, iconName)
         Size = UDim2.new(1, 0, 0, 10),
         Position = UDim2.new(0, 0, 1, -10),
         BorderSizePixel = 0,
+        ZIndex = 2,
         Parent = TopBar
     })
     RegisterTheme(TopBarCover, "BackgroundColor3", "Header")
@@ -389,26 +390,29 @@ function CustomUI:CreateWindow(titleText, iconName)
         Size = UDim2.new(1, 0, 0, 1),
         Position = UDim2.new(0, 0, 1, 0),
         BorderSizePixel = 0,
+        ZIndex = 2,
         Parent = TopBar
     })
     RegisterTheme(TopDivider, "BackgroundColor3", "Border")
 
     local WindowIcon = Create("ImageLabel", {
-        Size = UDim2.new(0, 18, 0, 18),
-        Position = UDim2.new(0, 12, 0.5, -9),
+        Size = UDim2.new(0, 16, 0, 16),
+        Position = UDim2.new(0, 10, 0.5, -8),
         BackgroundTransparency = 1,
+        ZIndex = 3,
         Image = GetIcon(iconName or "shield"),
         Parent = TopBar
     })
     RegisterTheme(WindowIcon, "ImageColor3", "Accent")
 
     local TitleLabel = Create("TextLabel", {
-        Size = UDim2.new(1, -85, 1, 0),
-        Position = UDim2.new(0, 36, 0, 0),
+        Size = UDim2.new(1, -74, 1, 0),
+        Position = UDim2.new(0, 32, 0, 0),
         BackgroundTransparency = 1,
+        ZIndex = 3,
         Font = Enum.Font.GothamBold,
         Text = tostring(titleText or "EgiXploit"),
-        TextSize = 13,
+        TextSize = 12,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
         Parent = TopBar
@@ -416,11 +420,12 @@ function CustomUI:CreateWindow(titleText, iconName)
     RegisterTheme(TitleLabel, "TextColor3", "Text")
 
     local MinButton = Create("TextButton", {
-        Size = UDim2.new(0, 26, 0, 26),
-        Position = UDim2.new(1, -34, 0.5, -13),
+        Size = UDim2.new(0, 24, 0, 24),
+        Position = UDim2.new(1, -30, 0.5, -12),
+        ZIndex = 3,
         Font = Enum.Font.GothamBold,
         Text = "-",
-        TextSize = 16,
+        TextSize = 15,
         AutoButtonColor = false,
         Parent = TopBar
     }, {
@@ -429,40 +434,52 @@ function CustomUI:CreateWindow(titleText, iconName)
     RegisterTheme(MinButton, "BackgroundColor3", "Element")
     RegisterTheme(MinButton, "TextColor3", "Text")
 
+    local ContentScroll = Create("ScrollingFrame", {
+        Name = "ContentScroll",
+        Size = UDim2.new(1, -10, 1, -(collapsedHeight + 8)),
+        Position = UDim2.new(0, 5, 0, collapsedHeight + 4),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 2,
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        ClipsDescendants = true,
+        Visible = true,
+        Parent = MainFrame
+    })
+    RegisterTheme(ContentScroll, "ScrollBarImageColor3", "Accent")
+
     MinButton.MouseButton1Click:Connect(function()
         isMinimized = not isMinimized
         if isMinimized then
             MinButton.Text = "+"
-            Tween(MainFrame, 0.25, { Size = UDim2.new(0, 340, 0, 38) })
+            TopBarCover.Visible = false
+            TopDivider.Visible = false
+            ContentScroll.Visible = false
+            Tween(MainFrame, 0.2, { Size = UDim2.new(0, windowWidth, 0, collapsedHeight) })
         else
             MinButton.Text = "-"
-            Tween(MainFrame, 0.25, { Size = UDim2.new(0, 340, 0, expandedHeight) })
+            TopBarCover.Visible = true
+            TopDivider.Visible = true
+            local openTween = Tween(MainFrame, 0.2, { Size = UDim2.new(0, windowWidth, 0, expandedHeight) })
+            openTween.Completed:Connect(function()
+                if not isMinimized then
+                    ContentScroll.Visible = true
+                end
+            end)
         end
     end)
 
     MakeDraggable(TopBar, MainFrame)
 
-    local ContentScroll = Create("ScrollingFrame", {
-        Name = "ContentScroll",
-        Size = UDim2.new(1, -12, 1, -46),
-        Position = UDim2.new(0, 6, 0, 42),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        Parent = MainFrame
-    })
-    RegisterTheme(ContentScroll, "ScrollBarImageColor3", "Accent")
-
     local ContentLayout = Create("UIListLayout", {
         FillDirection = Enum.FillDirection.Vertical,
         SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
+        Padding = UDim.new(0, 6),
         Parent = ContentScroll
     })
 
     ContentLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        ContentScroll.CanvasSize = UDim2.new(0, 0, 0, ContentLayout.AbsoluteContentSize.Y + 10)
+        ContentScroll.CanvasSize = UDim2.new(0, 0, 0, ContentLayout.AbsoluteContentSize.Y + 8)
     end)
 
     function WindowObj:CreateFolder(folderName, folderIcon)
@@ -470,7 +487,7 @@ function CustomUI:CreateWindow(titleText, iconName)
         local isOpen = true
 
         local FolderFrame = Create("Frame", {
-            Size = UDim2.new(1, -4, 0, 34),
+            Size = UDim2.new(1, -4, 0, 32),
             ClipsDescendants = true,
             Parent = ContentScroll
         }, {
@@ -486,15 +503,15 @@ function CustomUI:CreateWindow(titleText, iconName)
         RegisterTheme(FolderStroke, "Color", "Border")
 
         local FolderHeader = Create("TextButton", {
-            Size = UDim2.new(1, 0, 0, 34),
+            Size = UDim2.new(1, 0, 0, 32),
             BackgroundTransparency = 1,
             Text = "",
             Parent = FolderFrame
         })
 
         local FIcon = Create("ImageLabel", {
-            Size = UDim2.new(0, 16, 0, 16),
-            Position = UDim2.new(0, 10, 0.5, -8),
+            Size = UDim2.new(0, 15, 0, 15),
+            Position = UDim2.new(0, 9, 0.5, -7.5),
             BackgroundTransparency = 1,
             Image = GetIcon(folderIcon or "folder"),
             Parent = FolderHeader
@@ -502,20 +519,21 @@ function CustomUI:CreateWindow(titleText, iconName)
         RegisterTheme(FIcon, "ImageColor3", "Accent")
 
         local FTitle = Create("TextLabel", {
-            Size = UDim2.new(1, -60, 1, 0),
-            Position = UDim2.new(0, 32, 0, 0),
+            Size = UDim2.new(1, -54, 1, 0),
+            Position = UDim2.new(0, 30, 0, 0),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamBold,
             Text = tostring(folderName or "Folder"),
-            TextSize = 12,
+            TextSize = 11,
             TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
             Parent = FolderHeader
         })
         RegisterTheme(FTitle, "TextColor3", "Text")
 
         local ArrowIcon = Create("ImageLabel", {
-            Size = UDim2.new(0, 14, 0, 14),
-            Position = UDim2.new(1, -24, 0.5, -7),
+            Size = UDim2.new(0, 13, 0, 13),
+            Position = UDim2.new(1, -22, 0.5, -6.5),
             BackgroundTransparency = 1,
             Image = GetIcon("chevron-down"),
             Rotation = 180,
@@ -524,26 +542,27 @@ function CustomUI:CreateWindow(titleText, iconName)
         RegisterTheme(ArrowIcon, "ImageColor3", "SubText")
 
         local ItemsContainer = Create("Frame", {
-            Size = UDim2.new(1, -12, 0, 0),
-            Position = UDim2.new(0, 6, 0, 36),
+            Size = UDim2.new(1, -10, 0, 0),
+            Position = UDim2.new(0, 5, 0, 34),
             BackgroundTransparency = 1,
+            ClipsDescendants = true,
             Parent = FolderFrame
         })
 
         local ItemsLayout = Create("UIListLayout", {
             FillDirection = Enum.FillDirection.Vertical,
             SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 6),
+            Padding = UDim.new(0, 5),
             Parent = ItemsContainer
         })
 
         local function UpdateFolderSize()
             local contentHeight = ItemsLayout.AbsoluteContentSize.Y
-            ItemsContainer.Size = UDim2.new(1, -12, 0, contentHeight)
+            ItemsContainer.Size = UDim2.new(1, -10, 0, contentHeight)
             if isOpen then
-                FolderFrame.Size = UDim2.new(1, -4, 0, 42 + contentHeight)
+                FolderFrame.Size = UDim2.new(1, -4, 0, 40 + contentHeight)
             else
-                FolderFrame.Size = UDim2.new(1, -4, 0, 34)
+                FolderFrame.Size = UDim2.new(1, -4, 0, 32)
             end
         end
 
@@ -553,21 +572,27 @@ function CustomUI:CreateWindow(titleText, iconName)
             isOpen = not isOpen
             local contentHeight = ItemsLayout.AbsoluteContentSize.Y
             if isOpen then
+                ItemsContainer.Visible = true
                 Tween(ArrowIcon, 0.2, { Rotation = 180 })
-                Tween(FolderFrame, 0.2, { Size = UDim2.new(1, -4, 0, 42 + contentHeight) })
+                Tween(FolderFrame, 0.2, { Size = UDim2.new(1, -4, 0, 40 + contentHeight) })
             else
                 Tween(ArrowIcon, 0.2, { Rotation = 0 })
-                Tween(FolderFrame, 0.2, { Size = UDim2.new(1, -4, 0, 34) })
+                local closeFolder = Tween(FolderFrame, 0.2, { Size = UDim2.new(1, -4, 0, 32) })
+                closeFolder.Completed:Connect(function()
+                    if not isOpen then
+                        ItemsContainer.Visible = false
+                    end
+                end)
             end
         end)
 
         function FolderObj:Section(sectionText)
             local secLabel = Create("TextLabel", {
-                Size = UDim2.new(1, 0, 0, 18),
+                Size = UDim2.new(1, 0, 0, 16),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamBold,
                 Text = string.upper(tostring(sectionText or "SECTION")),
-                TextSize = 10,
+                TextSize = 9,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 Parent = ItemsContainer
             })
@@ -578,7 +603,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             local LabelObj = {}
 
             local LabelFrame = Create("Frame", {
-                Size = UDim2.new(1, 0, 0, 30),
+                Size = UDim2.new(1, 0, 0, 28),
+                ClipsDescendants = true,
                 Parent = ItemsContainer
             }, {
                 Create("UICorner", { CornerRadius = UDim.new(0, 6) })
@@ -593,8 +619,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(LStroke, "Color", "Border")
 
             local LIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 15, 0, 15),
-                Position = UDim2.new(0, 10, 0.5, -7.5),
+                Size = UDim2.new(0, 14, 0, 14),
+                Position = UDim2.new(0, 8, 0.5, -7),
                 BackgroundTransparency = 1,
                 Image = GetIcon(labelIcon or "clock"),
                 Parent = LabelFrame
@@ -602,12 +628,12 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(LIcon, "ImageColor3", "Accent")
 
             local LText = Create("TextLabel", {
-                Size = UDim2.new(1, -38, 1, 0),
-                Position = UDim2.new(0, 32, 0, 0),
+                Size = UDim2.new(1, -34, 1, 0),
+                Position = UDim2.new(0, 28, 0, 0),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamMedium,
                 Text = tostring(labelText or ""),
-                TextSize = 12,
+                TextSize = 11,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 Parent = LabelFrame
@@ -631,9 +657,10 @@ function CustomUI:CreateWindow(titleText, iconName)
 
         function FolderObj:Button(btnText, callback, btnIcon)
             local Btn = Create("TextButton", {
-                Size = UDim2.new(1, 0, 0, 32),
+                Size = UDim2.new(1, 0, 0, 30),
                 Text = "",
                 AutoButtonColor = false,
+                ClipsDescendants = true,
                 Parent = ItemsContainer
             }, {
                 Create("UICorner", { CornerRadius = UDim.new(0, 6) })
@@ -648,8 +675,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(BStroke, "Color", "Border")
 
             local BIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 15, 0, 15),
-                Position = UDim2.new(0, 10, 0.5, -7.5),
+                Size = UDim2.new(0, 14, 0, 14),
+                Position = UDim2.new(0, 8, 0.5, -7),
                 BackgroundTransparency = 1,
                 Image = GetIcon(btnIcon or "play"),
                 Parent = Btn
@@ -657,13 +684,14 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(BIcon, "ImageColor3", "Accent")
 
             local BText = Create("TextLabel", {
-                Size = UDim2.new(1, -40, 1, 0),
-                Position = UDim2.new(0, 32, 0, 0),
+                Size = UDim2.new(1, -36, 1, 0),
+                Position = UDim2.new(0, 28, 0, 0),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamSemibold,
                 Text = tostring(btnText or "Button"),
-                TextSize = 12,
+                TextSize = 11,
                 TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
                 Parent = Btn
             })
             RegisterTheme(BText, "TextColor3", "Text")
@@ -694,9 +722,10 @@ function CustomUI:CreateWindow(titleText, iconName)
             local state = defaultState or false
 
             local TogFrame = Create("TextButton", {
-                Size = UDim2.new(1, 0, 0, 32),
+                Size = UDim2.new(1, 0, 0, 30),
                 Text = "",
                 AutoButtonColor = false,
+                ClipsDescendants = true,
                 Parent = ItemsContainer
             }, {
                 Create("UICorner", { CornerRadius = UDim.new(0, 6) })
@@ -711,8 +740,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(TStroke, "Color", "Border")
 
             local TIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 15, 0, 15),
-                Position = UDim2.new(0, 10, 0.5, -7.5),
+                Size = UDim2.new(0, 14, 0, 14),
+                Position = UDim2.new(0, 8, 0.5, -7),
                 BackgroundTransparency = 1,
                 Image = GetIcon(togIcon or "zap"),
                 Parent = TogFrame
@@ -720,20 +749,21 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(TIcon, "ImageColor3", "Accent")
 
             local TText = Create("TextLabel", {
-                Size = UDim2.new(1, -80, 1, 0),
-                Position = UDim2.new(0, 32, 0, 0),
+                Size = UDim2.new(1, -72, 1, 0),
+                Position = UDim2.new(0, 28, 0, 0),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamSemibold,
                 Text = tostring(togText or "Toggle"),
-                TextSize = 12,
+                TextSize = 11,
                 TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
                 Parent = TogFrame
             })
             RegisterTheme(TText, "TextColor3", "Text")
 
             local SwitchBg = Create("Frame", {
-                Size = UDim2.new(0, 36, 0, 18),
-                Position = UDim2.new(1, -46, 0.5, -9),
+                Size = UDim2.new(0, 32, 0, 16),
+                Position = UDim2.new(1, -40, 0.5, -8),
                 BackgroundColor3 = state and CurrentTheme.Accent or CurrentTheme.Header,
                 Parent = TogFrame
             }, {
@@ -741,8 +771,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             })
 
             local SwitchKnob = Create("Frame", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7),
+                Size = UDim2.new(0, 12, 0, 12),
+                Position = state and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6),
                 BackgroundColor3 = Color3.fromRGB(255, 255, 255),
                 Parent = SwitchBg
             }, {
@@ -752,10 +782,10 @@ function CustomUI:CreateWindow(titleText, iconName)
             local function UpdateVisual()
                 if state then
                     Tween(SwitchBg, 0.2, { BackgroundColor3 = CurrentTheme.Accent })
-                    Tween(SwitchKnob, 0.2, { Position = UDim2.new(1, -16, 0.5, -7) })
+                    Tween(SwitchKnob, 0.2, { Position = UDim2.new(1, -14, 0.5, -6) })
                 else
                     Tween(SwitchBg, 0.2, { BackgroundColor3 = CurrentTheme.Header })
-                    Tween(SwitchKnob, 0.2, { Position = UDim2.new(0, 2, 0.5, -7) })
+                    Tween(SwitchKnob, 0.2, { Position = UDim2.new(0, 2, 0.5, -6) })
                 end
             end
 
@@ -790,7 +820,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             local draggingSlider = false
 
             local SliderFrame = Create("Frame", {
-                Size = UDim2.new(1, 0, 0, 44),
+                Size = UDim2.new(1, 0, 0, 40),
+                ClipsDescendants = true,
                 Parent = ItemsContainer
             }, {
                 Create("UICorner", { CornerRadius = UDim.new(0, 6) })
@@ -805,8 +836,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(SStroke, "Color", "Border")
 
             local SIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 10, 0, 7),
+                Size = UDim2.new(0, 13, 0, 13),
+                Position = UDim2.new(0, 8, 0, 6),
                 BackgroundTransparency = 1,
                 Image = GetIcon(sliderIcon or "sliders"),
                 Parent = SliderFrame
@@ -814,20 +845,21 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(SIcon, "ImageColor3", "Accent")
 
             local SText = Create("TextLabel", {
-                Size = UDim2.new(1, -80, 0, 20),
-                Position = UDim2.new(0, 30, 0, 4),
+                Size = UDim2.new(1, -68, 0, 18),
+                Position = UDim2.new(0, 26, 0, 3),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamSemibold,
                 Text = tostring(sliderText or "Slider"),
                 TextSize = 11,
                 TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
                 Parent = SliderFrame
             })
             RegisterTheme(SText, "TextColor3", "Text")
 
             local SValLabel = Create("TextLabel", {
-                Size = UDim2.new(0, 45, 0, 20),
-                Position = UDim2.new(1, -55, 0, 4),
+                Size = UDim2.new(0, 38, 0, 18),
+                Position = UDim2.new(1, -46, 0, 3),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamBold,
                 Text = tostring(currentVal),
@@ -838,8 +870,8 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(SValLabel, "TextColor3", "Accent")
 
             local Track = Create("TextButton", {
-                Size = UDim2.new(1, -20, 0, 6),
-                Position = UDim2.new(0, 10, 0, 30),
+                Size = UDim2.new(1, -16, 0, 6),
+                Position = UDim2.new(0, 8, 0, 27),
                 Text = "",
                 AutoButtonColor = false,
                 Parent = SliderFrame
@@ -906,7 +938,7 @@ function CustomUI:CreateWindow(titleText, iconName)
             optionsList = optionsList or {}
 
             local DropFrame = Create("Frame", {
-                Size = UDim2.new(1, 0, 0, 32),
+                Size = UDim2.new(1, 0, 0, 30),
                 ClipsDescendants = true,
                 Parent = ItemsContainer
             }, {
@@ -922,15 +954,15 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(DStroke, "Color", "Border")
 
             local DropBtn = Create("TextButton", {
-                Size = UDim2.new(1, 0, 0, 32),
+                Size = UDim2.new(1, 0, 0, 30),
                 BackgroundTransparency = 1,
                 Text = "",
                 Parent = DropFrame
             })
 
             local DIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 15, 0, 15),
-                Position = UDim2.new(0, 10, 0.5, -7.5),
+                Size = UDim2.new(0, 14, 0, 14),
+                Position = UDim2.new(0, 8, 0.5, -7),
                 BackgroundTransparency = 1,
                 Image = GetIcon(dropIcon or "palette"),
                 Parent = DropBtn
@@ -938,20 +970,21 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(DIcon, "ImageColor3", "Accent")
 
             local DText = Create("TextLabel", {
-                Size = UDim2.new(1, -60, 1, 0),
-                Position = UDim2.new(0, 32, 0, 0),
+                Size = UDim2.new(1, -54, 1, 0),
+                Position = UDim2.new(0, 28, 0, 0),
                 BackgroundTransparency = 1,
                 Font = Enum.Font.GothamSemibold,
                 Text = tostring(dropText or "Select Option"),
-                TextSize = 12,
+                TextSize = 11,
                 TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
                 Parent = DropBtn
             })
             RegisterTheme(DText, "TextColor3", "Text")
 
             local DArrow = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(1, -24, 0.5, -7),
+                Size = UDim2.new(0, 13, 0, 13),
+                Position = UDim2.new(1, -22, 0.5, -6.5),
                 BackgroundTransparency = 1,
                 Image = GetIcon("chevron-down"),
                 Parent = DropBtn
@@ -959,9 +992,10 @@ function CustomUI:CreateWindow(titleText, iconName)
             RegisterTheme(DArrow, "ImageColor3", "SubText")
 
             local OptionsHolder = Create("Frame", {
-                Size = UDim2.new(1, -10, 0, 0),
-                Position = UDim2.new(0, 5, 0, 34),
+                Size = UDim2.new(1, -8, 0, 0),
+                Position = UDim2.new(0, 4, 0, 32),
                 BackgroundTransparency = 1,
+                Visible = false,
                 Parent = DropFrame
             })
 
@@ -981,7 +1015,7 @@ function CustomUI:CreateWindow(titleText, iconName)
 
                 for _, opt in ipairs(list) do
                     local OptBtn = Create("TextButton", {
-                        Size = UDim2.new(1, 0, 0, 26),
+                        Size = UDim2.new(1, 0, 0, 24),
                         Font = Enum.Font.Gotham,
                         Text = tostring(opt),
                         TextSize = 11,
@@ -996,8 +1030,9 @@ function CustomUI:CreateWindow(titleText, iconName)
                     OptBtn.MouseButton1Click:Connect(function()
                         DText.Text = tostring(dropText) .. ": " .. tostring(opt)
                         isDropped = false
+                        OptionsHolder.Visible = false
                         Tween(DArrow, 0.2, { Rotation = 0 })
-                        Tween(DropFrame, 0.2, { Size = UDim2.new(1, 0, 0, 32) })
+                        Tween(DropFrame, 0.2, { Size = UDim2.new(1, 0, 0, 30) })
                         if callback then
                             task.spawn(callback, opt)
                         end
@@ -1011,11 +1046,17 @@ function CustomUI:CreateWindow(titleText, iconName)
                 isDropped = not isDropped
                 local totalHeight = OptionsLayout.AbsoluteContentSize.Y
                 if isDropped then
+                    OptionsHolder.Visible = true
                     Tween(DArrow, 0.2, { Rotation = 180 })
-                    Tween(DropFrame, 0.2, { Size = UDim2.new(1, 0, 0, 40 + totalHeight) })
+                    Tween(DropFrame, 0.2, { Size = UDim2.new(1, 0, 0, 38 + totalHeight) })
                 else
                     Tween(DArrow, 0.2, { Rotation = 0 })
-                    Tween(DropFrame, 0.2, { Size = UDim2.new(1, 0, 0, 32) })
+                    local closeDrop = Tween(DropFrame, 0.2, { Size = UDim2.new(1, 0, 0, 30) })
+                    closeDrop.Completed:Connect(function()
+                        if not isDropped then
+                            OptionsHolder.Visible = false
+                        end
+                    end)
                 end
             end)
 
@@ -1024,7 +1065,7 @@ function CustomUI:CreateWindow(titleText, iconName)
                 BuildOptions(optionsList)
                 if isDropped then
                     local totalHeight = OptionsLayout.AbsoluteContentSize.Y
-                    DropFrame.Size = UDim2.new(1, 0, 0, 40 + totalHeight)
+                    DropFrame.Size = UDim2.new(1, 0, 0, 38 + totalHeight)
                 end
             end
 
