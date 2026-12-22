@@ -543,16 +543,76 @@ function CustomUI:CreateWindow(titleText, iconName)
 
         function obj:Toggle(txt, default, cb)
             local state = default or false
-            local b = Create("TextButton", { Size = UDim2.new(1, 0, 0, 30), Font = Enum.Font.GothamSemibold, Text = txt .. ": " .. (state and "ON" or "OFF"), TextSize = 11, AutoButtonColor = false, Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
-            RegisterTheme(b, "BackgroundColor3", "Element"); RegisterTheme(b, "TextColor3", state and "Accent" or "Text")
-            b.MouseButton1Click:Connect(function()
-                state = not state
-                b.Text = txt .. ": " .. (state and "ON" or "OFF")
-                RegisterTheme(b, "TextColor3", state and "Accent" or "Text")
-                if cb then task.spawn(cb, state) end
-            end)
-            table.insert(searchableItems, { Name = tostring(txt or "Toggle"), Frame = b })
-            return { Set = function(_, v) state = not not v; b.Text = txt .. ": " .. (state and "ON" or "OFF"); if cb then task.spawn(cb, state) end end, Get = function() return state end }
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 30), Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+
+            local lbl = Create("TextLabel", {
+                Size = UDim2.new(1, -64, 1, 0),
+                Position = UDim2.new(0, 10, 0, 0),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamSemibold,
+                Text = tostring(txt or "Toggle"),
+                TextSize = 11,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                Parent = f
+            })
+            RegisterTheme(lbl, "TextColor3", "Text")
+
+            local track = Create("TextButton", {
+                Size = UDim2.new(0, 40, 0, 20),
+                Position = UDim2.new(1, -48, 0.5, -10),
+                Text = "",
+                AutoButtonColor = false,
+                Parent = f
+            }, { Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+            local trackStroke = Create("UIStroke", { Thickness = 1, Parent = track })
+
+            local knob = Create("Frame", {
+                Size = UDim2.new(0, 14, 0, 14),
+                Position = state and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7),
+                Parent = track
+            }, { Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+
+            local function applyVisual(instant)
+                local dur = instant and 0 or 0.16
+                Tween(track, dur, { BackgroundColor3 = state and CurrentTheme.Accent or CurrentTheme.Header }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+                Tween(trackStroke, dur, { Color = state and CurrentTheme.Accent or CurrentTheme.Border }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+                Tween(knob, dur, {
+                    Position = state and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7),
+                    BackgroundColor3 = state and CurrentTheme.Text or CurrentTheme.SubText
+                }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+                Tween(lbl, dur, { TextColor3 = state and CurrentTheme.Text or CurrentTheme.SubText }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+            end
+
+            applyVisual(true)
+
+            table.insert(ThemeRegistry, { Instance = track, Property = "BackgroundColor3", Key = state and "Accent" or "Header" })
+            table.insert(ThemeRegistry, { Instance = trackStroke, Property = "Color", Key = state and "Accent" or "Border" })
+            table.insert(ThemeRegistry, { Instance = knob, Property = "BackgroundColor3", Key = state and "Text" or "SubText" })
+
+            local hit = Create("TextButton", {
+                Size = UDim2.new(1, 0, 1, 0),
+                BackgroundTransparency = 1,
+                Text = "",
+                AutoButtonColor = false,
+                ZIndex = 2,
+                Parent = f
+            })
+
+            local function setState(v, fireCb)
+                state = not not v
+                applyVisual(false)
+                if fireCb and cb then task.spawn(cb, state) end
+            end
+
+            hit.MouseButton1Click:Connect(function() setState(not state, true) end)
+            track.MouseButton1Click:Connect(function() setState(not state, true) end)
+
+            table.insert(searchableItems, { Name = tostring(txt or "Toggle"), Frame = f })
+            return {
+                Set = function(_, v) setState(v, true) end,
+                Get = function() return state end
+            }
         end
 
         function obj:Slider(sliderText, minVal, maxVal, defaultVal, cb)
