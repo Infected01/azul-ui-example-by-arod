@@ -1,575 +1,357 @@
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
 local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
 
 local CustomUI = {}
 CustomUI.__index = CustomUI
 
 local Themes = {
-    Emerald = {
-        Background = Color3.fromRGB(14, 18, 16),
-        Header = Color3.fromRGB(18, 24, 21),
-        Element = Color3.fromRGB(22, 30, 26),
-        ElementHover = Color3.fromRGB(28, 38, 33),
-        Accent = Color3.fromRGB(16, 185, 129),
-        AccentDark = Color3.fromRGB(10, 120, 85),
-        Text = Color3.fromRGB(240, 245, 242),
-        SubText = Color3.fromRGB(150, 165, 158),
-        Border = Color3.fromRGB(35, 50, 42)
-    },
-    Dark = {
-        Background = Color3.fromRGB(15, 15, 18),
-        Header = Color3.fromRGB(20, 20, 24),
-        Element = Color3.fromRGB(26, 26, 32),
-        ElementHover = Color3.fromRGB(34, 34, 42),
-        Accent = Color3.fromRGB(99, 102, 241),
-        AccentDark = Color3.fromRGB(67, 56, 202),
-        Text = Color3.fromRGB(245, 245, 250),
-        SubText = Color3.fromRGB(160, 160, 175),
-        Border = Color3.fromRGB(40, 40, 50)
-    },
-    Crimson = {
-        Background = Color3.fromRGB(18, 13, 14),
-        Header = Color3.fromRGB(25, 17, 19),
-        Element = Color3.fromRGB(32, 22, 24),
-        ElementHover = Color3.fromRGB(42, 28, 31),
-        Accent = Color3.fromRGB(239, 68, 68),
-        AccentDark = Color3.fromRGB(185, 28, 28),
-        Text = Color3.fromRGB(250, 240, 242),
-        SubText = Color3.fromRGB(175, 150, 155),
-        Border = Color3.fromRGB(55, 35, 38)
-    },
-    Ocean = {
-        Background = Color3.fromRGB(12, 17, 23),
-        Header = Color3.fromRGB(16, 23, 31),
-        Element = Color3.fromRGB(21, 30, 41),
-        ElementHover = Color3.fromRGB(28, 40, 54),
-        Accent = Color3.fromRGB(14, 165, 233),
-        AccentDark = Color3.fromRGB(3, 105, 161),
-        Text = Color3.fromRGB(240, 247, 252),
-        SubText = Color3.fromRGB(148, 168, 184),
-        Border = Color3.fromRGB(33, 48, 64)
-    },
-    Amethyst = {
-        Background = Color3.fromRGB(17, 14, 22),
-        Header = Color3.fromRGB(23, 19, 30),
-        Element = Color3.fromRGB(30, 24, 39),
-        ElementHover = Color3.fromRGB(39, 31, 51),
-        Accent = Color3.fromRGB(168, 85, 247),
-        AccentDark = Color3.fromRGB(126, 34, 206),
-        Text = Color3.fromRGB(247, 242, 252),
-        SubText = Color3.fromRGB(168, 154, 184),
-        Border = Color3.fromRGB(49, 39, 64)
-    },
-    Sunset = {
-        Background = Color3.fromRGB(20, 15, 13),
-        Header = Color3.fromRGB(28, 20, 17),
-        Element = Color3.fromRGB(36, 26, 22),
-        ElementHover = Color3.fromRGB(46, 33, 28),
-        Accent = Color3.fromRGB(249, 115, 22),
-        AccentDark = Color3.fromRGB(194, 65, 12),
-        Text = Color3.fromRGB(252, 245, 240),
-        SubText = Color3.fromRGB(184, 162, 150),
-        Border = Color3.fromRGB(61, 44, 36)
-    }
+    Emerald = { Background = Color3.fromRGB(14, 18, 16), Header = Color3.fromRGB(18, 24, 21), Element = Color3.fromRGB(22, 30, 26), ElementHover = Color3.fromRGB(28, 38, 33), Accent = Color3.fromRGB(16, 185, 129), AccentDark = Color3.fromRGB(10, 120, 85), Text = Color3.fromRGB(240, 245, 242), SubText = Color3.fromRGB(150, 165, 158), Border = Color3.fromRGB(35, 50, 42) },
+    Dark = { Background = Color3.fromRGB(15, 15, 18), Header = Color3.fromRGB(20, 20, 24), Element = Color3.fromRGB(26, 26, 32), ElementHover = Color3.fromRGB(34, 34, 42), Accent = Color3.fromRGB(99, 102, 241), AccentDark = Color3.fromRGB(67, 56, 202), Text = Color3.fromRGB(245, 245, 250), SubText = Color3.fromRGB(160, 160, 175), Border = Color3.fromRGB(40, 40, 50) },
+    Crimson = { Background = Color3.fromRGB(18, 13, 14), Header = Color3.fromRGB(25, 17, 19), Element = Color3.fromRGB(32, 22, 24), ElementHover = Color3.fromRGB(42, 28, 31), Accent = Color3.fromRGB(239, 68, 68), AccentDark = Color3.fromRGB(185, 28, 28), Text = Color3.fromRGB(250, 240, 242), SubText = Color3.fromRGB(175, 150, 155), Border = Color3.fromRGB(55, 35, 38) },
+    Ocean = { Background = Color3.fromRGB(12, 17, 23), Header = Color3.fromRGB(16, 23, 31), Element = Color3.fromRGB(21, 30, 41), ElementHover = Color3.fromRGB(28, 40, 54), Accent = Color3.fromRGB(14, 165, 233), AccentDark = Color3.fromRGB(3, 105, 161), Text = Color3.fromRGB(240, 247, 252), SubText = Color3.fromRGB(148, 168, 184), Border = Color3.fromRGB(33, 48, 64) },
+    Amethyst = { Background = Color3.fromRGB(17, 14, 22), Header = Color3.fromRGB(23, 19, 30), Element = Color3.fromRGB(30, 24, 39), ElementHover = Color3.fromRGB(39, 31, 51), Accent = Color3.fromRGB(168, 85, 247), AccentDark = Color3.fromRGB(126, 34, 206), Text = Color3.fromRGB(247, 242, 252), SubText = Color3.fromRGB(168, 154, 184), Border = Color3.fromRGB(49, 39, 64) },
+    Sunset = { Background = Color3.fromRGB(20, 15, 13), Header = Color3.fromRGB(28, 20, 17), Element = Color3.fromRGB(36, 26, 22), ElementHover = Color3.fromRGB(46, 33, 28), Accent = Color3.fromRGB(249, 115, 22), AccentDark = Color3.fromRGB(194, 65, 12), Text = Color3.fromRGB(252, 245, 240), SubText = Color3.fromRGB(184, 162, 150), Border = Color3.fromRGB(61, 44, 36) }
 }
 
 local CurrentThemeName = "Emerald"
 local CurrentTheme = Themes[CurrentThemeName]
 local ThemeRegistry = {}
+local FallbackThumb = "rbxassetid://10723415903"
 
 local Icons = {
-    ["shield"] = "rbxassetid://10734951847",
-    ["zap"] = "rbxassetid://10747384394",
-    ["star"] = "rbxassetid://10734966248",
-    ["award"] = "rbxassetid://10709769406",
-    ["compass"] = "rbxassetid://10709811445",
-    ["gift"] = "rbxassetid://10723396402",
-    ["check"] = "rbxassetid://10709790644",
-    ["shopping-cart"] = "rbxassetid://10734952479",
-    ["sparkles"] = "rbxassetid://10734964852",
-    ["palette"] = "rbxassetid://10734910430",
-    ["alert-circle"] = "rbxassetid://10709752996",
-    ["clock"] = "rbxassetid://10709805144",
-    ["info"] = "rbxassetid://10723415903",
-    ["settings"] = "rbxassetid://10734950309",
-    ["home"] = "rbxassetid://10723407389",
-    ["user"] = "rbxassetid://10747373176",
-    ["users"] = "rbxassetid://10747373426",
-    ["keyboard"] = "rbxassetid://10723415766",
-    ["folder"] = "rbxassetid://10723387563",
-    ["chevron-down"] = "rbxassetid://10709790948",
-    ["chevron-up"] = "rbxassetid://10709791523",
-    ["minus"] = "rbxassetid://10734896206",
-    ["plus"] = "rbxassetid://10734924532",
-    ["x"] = "rbxassetid://10747384394",
-    ["bell"] = "rbxassetid://10709775704",
-    ["eye"] = "rbxassetid://10723346959",
-    ["lock"] = "rbxassetid://10723434711",
-    ["unlock"] = "rbxassetid://10747366027",
-    ["refresh"] = "rbxassetid://10734933222",
-    ["search"] = "rbxassetid://10734943674",
-    ["trash"] = "rbxassetid://10747362393",
-    ["play"] = "rbxassetid://10734923549",
-    ["pause"] = "rbxassetid://10734919336",
-    ["sliders"] = "rbxassetid://10734963400",
-    ["tag"] = "rbxassetid://10734976528",
-    ["trophy"] = "rbxassetid://10747364234",
-    ["flame"] = "rbxassetid://10723376114",
-    ["heart"] = "rbxassetid://10723406885",
-    ["map-pin"] = "rbxassetid://10734886004",
-    ["rocket"] = "rbxassetid://10734934585",
-    ["crown"] = "rbxassetid://10709818626",
-    ["gem"] = "rbxassetid://10723396000",
-    ["coins"] = "rbxassetid://10709806740"
+    shield = "rbxassetid://10734951847", zap = "rbxassetid://10747384394", star = "rbxassetid://10734966248",
+    award = "rbxassetid://10709769406", compass = "rbxassetid://10709811445", gift = "rbxassetid://10723396402",
+    check = "rbxassetid://10709790644", sparkles = "rbxassetid://10734964852", palette = "rbxassetid://10734910430",
+    clock = "rbxassetid://10709805144", info = "rbxassetid://10723415903", settings = "rbxassetid://10734950309",
+    user = "rbxassetid://10747373176", users = "rbxassetid://10747373426", keyboard = "rbxassetid://10723415766",
+    folder = "rbxassetid://10723387563", ["chevron-down"] = "rbxassetid://10709790948", search = "rbxassetid://10734943674",
+    play = "rbxassetid://10734923549", bell = "rbxassetid://10709775704", sliders = "rbxassetid://10734963400"
 }
 
 local function GetIcon(name)
-    if not name then
-        return ""
-    end
-    if string.find(tostring(name), "rbxassetid://") then
-        return name
-    end
-    return Icons[string.lower(tostring(name))] or Icons["sparkles"]
+    if not name then return "" end
+    if string.find(tostring(name), "rbxassetid://") then return tostring(name) end
+    return Icons[string.lower(tostring(name))] or Icons.sparkles
 end
 
 local function FormatSeconds(sec)
     sec = math.max(0, math.floor(tonumber(sec) or 0))
-    local hours = math.floor(sec / 3600)
-    local mins = math.floor((sec % 3600) / 60)
-    local secs = sec % 60
-    if hours > 0 then
-        return string.format("%02d:%02d:%02d", hours, mins, secs)
-    end
-    return string.format("%02d:%02d", mins, secs)
+    local h = math.floor(sec / 3600)
+    local m = math.floor((sec % 3600) / 60)
+    local s = sec % 60
+    return h > 0 and string.format("%02d:%02d:%02d", h, m, s) or string.format("%02d:%02d", m, s)
 end
 
-local function RegisterTheme(instance, property, themeKey)
-    table.insert(ThemeRegistry, {
-        Instance = instance,
-        Property = property,
-        Key = themeKey
-    })
-    if CurrentTheme[themeKey] then
-        instance[property] = CurrentTheme[themeKey]
-    end
+local function RegisterTheme(inst, prop, key)
+    table.insert(ThemeRegistry, { Instance = inst, Property = prop, Key = key })
+    if CurrentTheme[key] then inst[prop] = CurrentTheme[key] end
 end
 
-local function Create(className, properties, children)
+local function Create(className, props, children)
     local inst = Instance.new(className)
-    for k, v in pairs(properties or {}) do
-        if k ~= "Parent" then
-            inst[k] = v
-        end
+    for k, v in pairs(props or {}) do
+        if k ~= "Parent" then inst[k] = v end
     end
-    for _, child in ipairs(children or {}) do
-        child.Parent = inst
-    end
-    if properties and properties.Parent then
-        inst.Parent = properties.Parent
-    end
+    for _, c in ipairs(children or {}) do c.Parent = inst end
+    if props and props.Parent then inst.Parent = props.Parent end
     return inst
 end
 
-local function Tween(instance, duration, properties, style, dir)
-    local info = TweenInfo.new(
-        duration,
-        style or Enum.EasingStyle.Quad,
-        dir or Enum.EasingDirection.Out
-    )
-    local tween = TweenService:Create(instance, info, properties)
-    tween:Play()
-    return tween
+local function Tween(inst, duration, props, style, dir)
+    local tw = TweenService:Create(inst, TweenInfo.new(duration, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+    tw:Play()
+    return tw
 end
 
-local function MakeDraggable(dragHandle, targetFrame)
-    local dragging = false
-    local dragInput, dragStart, startPos
+local function EnsureScale(frame, initialScale)
+    local sc = frame:FindFirstChildOfClass("UIScale")
+    if not sc then
+        sc = Instance.new("UIScale")
+        sc.Scale = initialScale or 1
+        sc.Parent = frame
+    end
+    return sc
+end
 
-    dragHandle.InputBegan:Connect(function(input)
+local function OpenAnimated(frame, targetPos, offsetX, duration)
+    duration = duration or 0.24
+    local sc = EnsureScale(frame, 0.9)
+    frame.Position = UDim2.new(targetPos.X.Scale, targetPos.X.Offset + (offsetX or -24), targetPos.Y.Scale, targetPos.Y.Offset)
+    if frame:IsA("CanvasGroup") then
+        frame.GroupTransparency = 1
+    end
+    frame.Visible = true
+    Tween(frame, duration, { Position = targetPos }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    Tween(sc, duration, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    if frame:IsA("CanvasGroup") then
+        Tween(frame, duration * 0.85, { GroupTransparency = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    end
+end
+
+local function CloseAnimated(frame, offsetX, duration, onComplete)
+    duration = duration or 0.2
+    local sc = EnsureScale(frame, 1)
+    local curPos = frame.Position
+    local twPos = Tween(frame, duration, {
+        Position = UDim2.new(curPos.X.Scale, curPos.X.Offset + (offsetX or -24), curPos.Y.Scale, curPos.Y.Offset)
+    }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    Tween(sc, duration, { Scale = 0.9 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    if frame:IsA("CanvasGroup") then
+        Tween(frame, duration, { GroupTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    end
+    task.spawn(function()
+        twPos.Completed:Wait()
+        if not frame or not frame.Parent then return end
+        if onComplete then
+            onComplete(frame, sc, curPos)
+        else
+            frame.Visible = false
+            sc.Scale = 1
+            if frame:IsA("CanvasGroup") then
+                frame.GroupTransparency = 0
+            end
+            frame.Position = curPos
+        end
+    end)
+end
+
+local function MakeDraggable(handle, target)
+    local dragging, dragInput, dragStart, startPos
+    handle.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             dragStart = input.Position
-            startPos = targetFrame.Position
-
+            startPos = target.Position
             input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                end
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
             end)
         end
     end)
-
-    dragHandle.InputChanged:Connect(function(input)
+    handle.InputChanged:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
             dragInput = input
         end
     end)
-
     UserInputService.InputChanged:Connect(function(input)
         if input == dragInput and dragging then
-            local delta = input.Position - dragStart
-            targetFrame.Position = UDim2.new(
-                startPos.X.Scale,
-                startPos.X.Offset + delta.X,
-                startPos.Y.Scale,
-                startPos.Y.Offset + delta.Y
-            )
+            local d = input.Position - dragStart
+            target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
         end
     end)
 end
 
-local GuiParent = (gethui and gethui()) or CoreGui
+local function MakeResizable4Way(target, minSize, maxSize, onResize)
+    local minW, minH = minSize.X, minSize.Y
+    local maxW, maxH = maxSize.X, maxSize.Y
+    local activeEdge, dragStart, startPos, startSize
 
-local ExistingGui = GuiParent:FindFirstChild("EgiXploit_Library")
-if ExistingGui then
-    ExistingGui:Destroy()
+    local function BindEdge(edgeName, props)
+        local handle = Create("TextButton", {
+            Name = "Pull_" .. edgeName,
+            Text = "",
+            BackgroundTransparency = 1,
+            AutoButtonColor = false,
+            ZIndex = 15,
+            Parent = target
+        })
+        for k, v in pairs(props) do handle[k] = v end
+
+        handle.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                activeEdge = edgeName
+                dragStart = input.Position
+                startPos = target.Position
+                startSize = target.AbsoluteSize
+            end
+        end)
+    end
+
+    BindEdge("Top", { Size = UDim2.new(1, -16, 0, 6), Position = UDim2.new(0, 8, 0, -3) })
+    BindEdge("Bottom", { Size = UDim2.new(1, -16, 0, 6), Position = UDim2.new(0, 8, 1, -3) })
+    BindEdge("Left", { Size = UDim2.new(0, 6, 1, -16), Position = UDim2.new(0, -3, 0, 8) })
+    BindEdge("Right", { Size = UDim2.new(0, 6, 1, -16), Position = UDim2.new(1, -3, 0, 8) })
+
+    UserInputService.InputChanged:Connect(function(input)
+        if not activeEdge then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+
+        local delta = input.Position - dragStart
+        local newW, newH = startSize.X, startSize.Y
+        local newX, newY = startPos.X.Offset, startPos.Y.Offset
+
+        if activeEdge == "Right" then
+            newW = math.clamp(startSize.X + delta.X, minW, maxW)
+        elseif activeEdge == "Left" then
+            newW = math.clamp(startSize.X - delta.X, minW, maxW)
+            newX = startPos.X.Offset + (startSize.X - newW)
+        elseif activeEdge == "Bottom" then
+            newH = math.clamp(startSize.Y + delta.Y, minH, maxH)
+        elseif activeEdge == "Top" then
+            newH = math.clamp(startSize.Y - delta.Y, minH, maxH)
+            newY = startPos.Y.Offset + (startSize.Y - newH)
+        end
+
+        target.Size = UDim2.new(0, newW, 0, newH)
+        target.Position = UDim2.new(startPos.X.Scale, newX, startPos.Y.Scale, newY)
+        if onResize then onResize(newW, newH) end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            activeEdge = nil
+        end
+    end)
 end
 
-local ScreenGui = Create("ScreenGui", {
-    Name = "EgiXploit_Library",
-    ResetOnSpawn = false,
-    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-    Parent = GuiParent
-})
+local function GetPingMs()
+    local ok, val = pcall(function()
+        return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+    end)
+    return ok and math.floor(tonumber(val) or 0) or 0
+end
+
+local GuiParent = (gethui and gethui()) or CoreGui
+local old = GuiParent:FindFirstChild("EgiXploit_Library")
+if old then old:Destroy() end
+
+local ScreenGui = Create("ScreenGui", { Name = "EgiXploit_Library", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = GuiParent })
 
 local NotifyContainer = Create("Frame", {
-    Name = "Notifications",
     Size = UDim2.new(0, 240, 1, -20),
     Position = UDim2.new(1, -250, 0, 10),
     BackgroundTransparency = 1,
     Parent = ScreenGui
 }, {
-    Create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Vertical,
-        VerticalAlignment = Enum.VerticalAlignment.Bottom,
-        HorizontalAlignment = Enum.HorizontalAlignment.Right,
-        Padding = UDim.new(0, 6),
-        SortOrder = Enum.SortOrder.LayoutOrder
-    })
+    Create("UIListLayout", { VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 6) })
 })
 
-function CustomUI:AddTheme(name, colorTable)
-    Themes[name] = colorTable
-end
-
+function CustomUI:AddTheme(name, tbl) Themes[name] = tbl end
 function CustomUI:GetThemes()
     local list = {}
-    for name, _ in pairs(Themes) do
-        table.insert(list, name)
-    end
+    for k in pairs(Themes) do table.insert(list, k) end
     table.sort(list)
     return list
 end
-
-function CustomUI:SetTheme(themeName)
-    if Themes[themeName] then
-        CurrentThemeName = themeName
-        CurrentTheme = Themes[themeName]
-        for i = #ThemeRegistry, 1, -1 do
-            local item = ThemeRegistry[i]
-            if item.Instance and item.Instance.Parent then
-                Tween(item.Instance, 0.25, {
-                    [item.Property] = CurrentTheme[item.Key]
-                })
-            else
-                table.remove(ThemeRegistry, i)
-            end
+function CustomUI:SetTheme(name)
+    if not Themes[name] then return end
+    CurrentThemeName = name
+    CurrentTheme = Themes[name]
+    for i = #ThemeRegistry, 1, -1 do
+        local r = ThemeRegistry[i]
+        if r.Instance and r.Instance.Parent then
+            Tween(r.Instance, 0.2, { [r.Property] = CurrentTheme[r.Key] })
+        else
+            table.remove(ThemeRegistry, i)
         end
     end
 end
 
-function CustomUI:Notify(title, message, duration, iconName)
-    duration = duration or 3
-    local notifFrame = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 52),
-        BackgroundTransparency = 0.05,
-        ClipsDescendants = true,
-        Parent = NotifyContainer
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 8) })
-    })
-    RegisterTheme(notifFrame, "BackgroundColor3", "Header")
-
-    local stroke = Create("UIStroke", {
-        Thickness = 1.2,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-        Parent = notifFrame
-    })
-    RegisterTheme(stroke, "Color", "Accent")
-
-    local iconImg = Create("ImageLabel", {
-        Size = UDim2.new(0, 18, 0, 18),
-        Position = UDim2.new(0, 10, 0.5, -9),
-        BackgroundTransparency = 1,
-        Image = GetIcon(iconName or "bell"),
-        Parent = notifFrame
-    })
-    RegisterTheme(iconImg, "ImageColor3", "Accent")
-
-    local titleLabel = Create("TextLabel", {
-        Size = UDim2.new(1, -42, 0, 16),
-        Position = UDim2.new(0, 35, 0, 7),
-        BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        Text = tostring(title or "Notification"),
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        Parent = notifFrame
-    })
-    RegisterTheme(titleLabel, "TextColor3", "Text")
-
-    local descLabel = Create("TextLabel", {
-        Size = UDim2.new(1, -42, 0, 20),
-        Position = UDim2.new(0, 35, 0, 23),
-        BackgroundTransparency = 1,
-        Font = Enum.Font.Gotham,
-        Text = tostring(message or ""),
-        TextSize = 10,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextWrapped = true,
-        Parent = notifFrame
-    })
-    RegisterTheme(descLabel, "TextColor3", "SubText")
-
-    local progressBar = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 2),
-        Position = UDim2.new(0, 0, 1, -2),
-        BorderSizePixel = 0,
-        Parent = notifFrame
-    })
-    RegisterTheme(progressBar, "BackgroundColor3", "Accent")
-
-    notifFrame.Position = UDim2.new(1, 260, 0, 0)
-    Tween(notifFrame, 0.3, { Position = UDim2.new(0, 0, 0, 0) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-    Tween(progressBar, duration, { Size = UDim2.new(0, 0, 0, 2) }, Enum.EasingStyle.Linear, Enum.EasingDirection.Out)
-
-    task.delay(duration, function()
-        if notifFrame and notifFrame.Parent then
-            local out = Tween(notifFrame, 0.25, { Position = UDim2.new(1, 260, 0, 0), BackgroundTransparency = 1 })
-            Tween(stroke, 0.25, { Transparency = 1 })
-            Tween(titleLabel, 0.25, { TextTransparency = 1 })
-            Tween(descLabel, 0.25, { TextTransparency = 1 })
-            Tween(iconImg, 0.25, { ImageTransparency = 1 })
-            out.Completed:Wait()
-            if notifFrame then
-                notifFrame:Destroy()
-            end
-        end
+function CustomUI:Notify(title, msg, dur, iconName)
+    dur = dur or 2.5
+    local f = Create("CanvasGroup", { Size = UDim2.new(1, 0, 0, 50), GroupTransparency = 1, Parent = NotifyContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 8) }) })
+    RegisterTheme(f, "BackgroundColor3", "Header")
+    local s = Create("UIStroke", { Thickness = 1.2, Parent = f }); RegisterTheme(s, "Color", "Accent")
+    local ic = Create("ImageLabel", { Size = UDim2.new(0, 16, 0, 16), Position = UDim2.new(0, 9, 0.5, -8), BackgroundTransparency = 1, Image = GetIcon(iconName or "bell"), Parent = f }); RegisterTheme(ic, "ImageColor3", "Accent")
+    local t = Create("TextLabel", { Size = UDim2.new(1, -38, 0, 18), Position = UDim2.new(0, 32, 0, 5), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = tostring(title), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }); RegisterTheme(t, "TextColor3", "Text")
+    local d = Create("TextLabel", { Size = UDim2.new(1, -38, 0, 18), Position = UDim2.new(0, 32, 0, 24), BackgroundTransparency = 1, Font = Enum.Font.Gotham, Text = tostring(msg), TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f }); RegisterTheme(d, "TextColor3", "SubText")
+    local sc = EnsureScale(f, 0.92)
+    Tween(f, 0.22, { GroupTransparency = 0 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    Tween(sc, 0.22, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    task.delay(dur, function()
+        if not f or not f.Parent then return end
+        local tw = Tween(f, 0.2, { GroupTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        Tween(sc, 0.2, { Scale = 0.92 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        tw.Completed:Wait()
+        if f and f.Parent then f:Destroy() end
     end)
 end
 
 function CustomUI:CreateWindow(titleText, iconName)
     local isMinimized = false
     local isClosing = false
-    local windowWidth = 285
+    local expandedSize = Vector2.new(340, 385)
     local collapsedHeight = 36
-    local expandedHeight = 330
-    local targetPos = UDim2.new(0, 16, 0.5, -165)
-    local hiddenPos = UDim2.new(0, -320, 0.5, -165)
     local searchableItems = {}
+    local supportedGames = {}
+    local favorites = {}
+    local tabs = {}
+    local activeTabPage, activeTabBtn
 
+    local mainTargetPos = UDim2.new(0, 16, 0.5, -192)
     local MainFrame = Create("CanvasGroup", {
         Name = "MainWindow",
-        Size = UDim2.new(0, windowWidth, 0, expandedHeight),
-        Position = hiddenPos,
-        GroupTransparency = 1,
+        Size = UDim2.new(0, expandedSize.X, 0, expandedSize.Y),
+        Position = mainTargetPos,
         BorderSizePixel = 0,
+        Visible = false,
         Parent = ScreenGui
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 10) })
-    })
+    }, { Create("UICorner", { CornerRadius = UDim.new(0, 10) }) })
     RegisterTheme(MainFrame, "BackgroundColor3", "Background")
+    local stroke = Create("UIStroke", { Thickness = 1.5, Parent = MainFrame }); RegisterTheme(stroke, "Color", "Accent")
 
-    local MainScale = Create("UIScale", {
-        Scale = 0.92,
-        Parent = MainFrame
-    })
-
-    local MainStroke = Create("UIStroke", {
-        Thickness = 1.5,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-        Parent = MainFrame
-    })
-    RegisterTheme(MainStroke, "Color", "Accent")
-
-    Tween(MainFrame, 0.35, { Position = targetPos, GroupTransparency = 0 }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-    Tween(MainScale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-
-    CustomUI:Notify(titleText or "EgiXploit", "UI loaded successfully", 2.8, iconName or "shield")
-
-    local TopBar = Create("Frame", {
-        Name = "TopBar",
-        Size = UDim2.new(1, 0, 0, collapsedHeight),
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = MainFrame
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 10) })
-    })
+    local TopBar = Create("Frame", { Size = UDim2.new(1, 0, 0, collapsedHeight), BorderSizePixel = 0, ZIndex = 3, Parent = MainFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 10) }) })
     RegisterTheme(TopBar, "BackgroundColor3", "Header")
+    MakeDraggable(TopBar, MainFrame)
 
-    local TopBarCover = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 10),
-        Position = UDim2.new(0, 0, 1, -10),
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = TopBar
-    })
-    RegisterTheme(TopBarCover, "BackgroundColor3", "Header")
+    local icon = Create("ImageLabel", { Size = UDim2.new(0, 16, 0, 16), Position = UDim2.new(0, 10, 0.5, -8), BackgroundTransparency = 1, ZIndex = 4, Image = GetIcon(iconName or "shield"), Parent = TopBar }); RegisterTheme(icon, "ImageColor3", "Accent")
+    local title = Create("TextLabel", { Size = UDim2.new(1, -135, 1, 0), Position = UDim2.new(0, 32, 0, 0), BackgroundTransparency = 1, ZIndex = 4, Font = Enum.Font.GothamBold, Text = tostring(titleText or "EgiXploit"), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Parent = TopBar }); RegisterTheme(title, "TextColor3", "Text")
 
-    local TopDivider = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1),
-        Position = UDim2.new(0, 0, 1, 0),
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = TopBar
-    })
-    RegisterTheme(TopDivider, "BackgroundColor3", "Border")
+    local PickerBtn = Create("TextButton", { Size = UDim2.new(0, 56, 0, 22), Position = UDim2.new(1, -116, 0.5, -11), ZIndex = 4, Font = Enum.Font.GothamBold, Text = "Games", TextSize = 10, AutoButtonColor = false, Parent = TopBar }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(PickerBtn, "BackgroundColor3", "Element"); RegisterTheme(PickerBtn, "TextColor3", "Accent")
 
-    local WindowIcon = Create("ImageLabel", {
-        Size = UDim2.new(0, 16, 0, 16),
-        Position = UDim2.new(0, 10, 0.5, -8),
-        BackgroundTransparency = 1,
-        ZIndex = 3,
-        Image = GetIcon(iconName or "shield"),
-        Parent = TopBar
-    })
-    RegisterTheme(WindowIcon, "ImageColor3", "Accent")
+    local MinBtn = Create("TextButton", { Size = UDim2.new(0, 22, 0, 22), Position = UDim2.new(1, -54, 0.5, -11), ZIndex = 4, Font = Enum.Font.GothamBold, Text = "-", TextSize = 13, AutoButtonColor = false, Parent = TopBar }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(MinBtn, "BackgroundColor3", "Element"); RegisterTheme(MinBtn, "TextColor3", "Text")
 
-    local TitleLabel = Create("TextLabel", {
-        Size = UDim2.new(1, -96, 1, 0),
-        Position = UDim2.new(0, 32, 0, 0),
-        BackgroundTransparency = 1,
-        ZIndex = 3,
-        Font = Enum.Font.GothamBold,
-        Text = tostring(titleText or "EgiXploit"),
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        Parent = TopBar
-    })
-    RegisterTheme(TitleLabel, "TextColor3", "Text")
+    local CloseBtn = Create("TextButton", { Size = UDim2.new(0, 22, 0, 22), Position = UDim2.new(1, -28, 0.5, -11), ZIndex = 4, Font = Enum.Font.GothamBold, Text = "x", TextSize = 12, AutoButtonColor = false, Parent = TopBar }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(CloseBtn, "BackgroundColor3", "Element"); RegisterTheme(CloseBtn, "TextColor3", "Text")
 
-    local MinButton = Create("TextButton", {
-        Size = UDim2.new(0, 22, 0, 22),
-        Position = UDim2.new(1, -54, 0.5, -11),
-        ZIndex = 3,
-        Font = Enum.Font.GothamBold,
-        Text = "-",
-        TextSize = 14,
-        AutoButtonColor = false,
-        Parent = TopBar
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-    })
-    RegisterTheme(MinButton, "BackgroundColor3", "Element")
-    RegisterTheme(MinButton, "TextColor3", "Text")
+    local ProfileBar = Create("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.new(0, 6, 0, 42), ZIndex = 2, Parent = MainFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 8) }) })
+    RegisterTheme(ProfileBar, "BackgroundColor3", "Element")
+    Create("UIStroke", { Thickness = 1, Parent = ProfileBar }); RegisterTheme(ProfileBar:FindFirstChildOfClass("UIStroke"), "Color", "Border")
 
-    local CloseButton = Create("TextButton", {
-        Size = UDim2.new(0, 22, 0, 22),
-        Position = UDim2.new(1, -28, 0.5, -11),
-        ZIndex = 3,
-        Font = Enum.Font.GothamBold,
-        Text = "x",
-        TextSize = 12,
-        AutoButtonColor = false,
-        Parent = TopBar
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-    })
-    RegisterTheme(CloseButton, "BackgroundColor3", "Element")
-    RegisterTheme(CloseButton, "TextColor3", "Text")
+    local Avatar = Create("ImageLabel", { Size = UDim2.new(0, 32, 0, 32), Position = UDim2.new(0, 6, 0.5, -16), BackgroundTransparency = 1, Image = FallbackThumb, Parent = ProfileBar }, { Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+    if LocalPlayer then
+        task.spawn(function()
+            local ok, content = pcall(function()
+                return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            end)
+            if ok and content and Avatar and Avatar.Parent then Avatar.Image = content end
+        end)
+    end
 
-    local ContentScroll = Create("ScrollingFrame", {
-        Name = "ContentScroll",
-        Size = UDim2.new(1, -10, 1, -(collapsedHeight + 40)),
-        Position = UDim2.new(0, 5, 0, collapsedHeight + 4),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 2,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        ClipsDescendants = true,
-        Visible = true,
-        Parent = MainFrame
-    })
-    RegisterTheme(ContentScroll, "ScrollBarImageColor3", "Accent")
+    local PlayerNameLbl = Create("TextLabel", { Size = UDim2.new(1, -46, 0, 18), Position = UDim2.new(0, 44, 0, 4), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = LocalPlayer and (LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")") or "Guest", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = ProfileBar }); RegisterTheme(PlayerNameLbl, "TextColor3", "Text")
+    local StatsLbl = Create("TextLabel", { Size = UDim2.new(1, -46, 0, 16), Position = UDim2.new(0, 44, 0, 22), BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, Text = "FPS: 0 | Ping: 0ms | Players: 0", TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Parent = ProfileBar }); RegisterTheme(StatsLbl, "TextColor3", "Accent")
 
-    local FooterBar = Create("Frame", {
-        Name = "FooterBar",
-        Size = UDim2.new(1, 0, 0, 34),
-        Position = UDim2.new(0, 0, 1, -34),
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = MainFrame
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 10) })
-    })
+    local frames, elapsed = 0, 0
+    local statsConn = RunService.RenderStepped:Connect(function(dt)
+        frames += 1
+        elapsed += dt
+        if elapsed >= 0.5 then
+            local fps = math.floor(frames / elapsed)
+            local ping = GetPingMs()
+            local count = #Players:GetPlayers()
+            if StatsLbl and StatsLbl.Parent then
+                StatsLbl.Text = string.format("FPS: %d | Ping: %dms | Players: %d", fps, ping, count)
+            end
+            frames, elapsed = 0, 0
+        end
+    end)
+
+    local TabBar = Create("ScrollingFrame", { Size = UDim2.new(1, -12, 0, 28), Position = UDim2.new(0, 6, 0, 92), BackgroundTransparency = 1, ScrollBarThickness = 0, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.X, Parent = MainFrame })
+    Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5), Parent = TabBar })
+
+    local PageHolder = Create("Frame", { Size = UDim2.new(1, -12, 1, -162), Position = UDim2.new(0, 6, 0, 124), BackgroundTransparency = 1, Parent = MainFrame })
+
+    local FooterBar = Create("Frame", { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 1, -34), ZIndex = 3, Parent = MainFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 10) }) })
     RegisterTheme(FooterBar, "BackgroundColor3", "Header")
-
-    local FooterCover = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 10),
-        Position = UDim2.new(0, 0, 0, 0),
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = FooterBar
-    })
-    RegisterTheme(FooterCover, "BackgroundColor3", "Header")
-
-    local FooterDivider = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1),
-        Position = UDim2.new(0, 0, 0, 0),
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = FooterBar
-    })
-    RegisterTheme(FooterDivider, "BackgroundColor3", "Border")
-
-    local SearchBoxWrap = Create("Frame", {
-        Size = UDim2.new(1, -16, 0, 22),
-        Position = UDim2.new(0, 8, 0.5, -11),
-        ZIndex = 3,
-        Parent = FooterBar
-    }, {
-        Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-    })
-    RegisterTheme(SearchBoxWrap, "BackgroundColor3", "Element")
-
-    local SearchStroke = Create("UIStroke", {
-        Thickness = 1,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-        Parent = SearchBoxWrap
-    })
-    RegisterTheme(SearchStroke, "Color", "Border")
-
-    local SearchIcon = Create("ImageLabel", {
-        Size = UDim2.new(0, 12, 0, 12),
-        Position = UDim2.new(0, 7, 0.5, -6),
-        BackgroundTransparency = 1,
-        ZIndex = 4,
-        Image = GetIcon("search"),
-        Parent = SearchBoxWrap
-    })
-    RegisterTheme(SearchIcon, "ImageColor3", "SubText")
-
-    local SearchInput = Create("TextBox", {
-        Size = UDim2.new(1, -26, 1, 0),
-        Position = UDim2.new(0, 23, 0, 0),
-        BackgroundTransparency = 1,
-        ZIndex = 4,
-        Font = Enum.Font.Gotham,
-        PlaceholderText = "Find a control...",
-        Text = "",
-        TextSize = 10,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ClearTextOnFocus = false,
-        Parent = SearchBoxWrap
-    })
-    RegisterTheme(SearchInput, "PlaceholderColor3", "SubText")
-    RegisterTheme(SearchInput, "TextColor3", "Text")
+    local SearchInput = Create("TextBox", { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0.5, -11), Font = Enum.Font.Gotham, PlaceholderText = "Find a control...", Text = "", TextSize = 10, ClearTextOnFocus = false, Parent = FooterBar }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(SearchInput, "BackgroundColor3", "Element"); RegisterTheme(SearchInput, "TextColor3", "Text")
 
     SearchInput:GetPropertyChangedSignal("Text"):Connect(function()
         local q = string.lower(SearchInput.Text)
@@ -580,1005 +362,331 @@ function CustomUI:CreateWindow(titleText, iconName)
         end
     end)
 
-    MinButton.MouseButton1Click:Connect(function()
-        isMinimized = not isMinimized
-        if isMinimized then
-            MinButton.Text = "+"
-            TopBarCover.Visible = false
-            TopDivider.Visible = false
-            ContentScroll.Visible = false
-            FooterBar.Visible = false
-            Tween(MainFrame, 0.2, { Size = UDim2.new(0, windowWidth, 0, collapsedHeight) })
-        else
-            MinButton.Text = "-"
-            TopBarCover.Visible = true
-            TopDivider.Visible = true
-            local openTween = Tween(MainFrame, 0.2, { Size = UDim2.new(0, windowWidth, 0, expandedHeight) })
-            openTween.Completed:Connect(function()
-                if not isMinimized then
-                    ContentScroll.Visible = true
-                    FooterBar.Visible = true
-                end
-            end)
-        end
+    MakeResizable4Way(MainFrame, Vector2.new(270, 240), Vector2.new(720, 680), function(w, h)
+        if not isMinimized then expandedSize = Vector2.new(w, h) end
     end)
 
-    CloseButton.MouseButton1Click:Connect(function()
+    MinBtn.MouseButton1Click:Connect(function()
+        isMinimized = not isMinimized
+        MinBtn.Text = isMinimized and "+" or "-"
+        ProfileBar.Visible = not isMinimized
+        TabBar.Visible = not isMinimized
+        PageHolder.Visible = not isMinimized
+        FooterBar.Visible = not isMinimized
+        Tween(MainFrame, 0.2, { Size = UDim2.new(0, MainFrame.AbsoluteSize.X, 0, isMinimized and collapsedHeight or expandedSize.Y) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    end)
+
+    local pickerTargetPos = UDim2.new(0.5, -220, 0.5, -150)
+    local PickerFrame = Create("CanvasGroup", { Size = UDim2.new(0, 440, 0, 300), Position = pickerTargetPos, Visible = false, ZIndex = 20, Parent = ScreenGui }, { Create("UICorner", { CornerRadius = UDim.new(0, 10) }) })
+    RegisterTheme(PickerFrame, "BackgroundColor3", "Background")
+    Create("UIStroke", { Thickness = 1.5, Parent = PickerFrame }); RegisterTheme(PickerFrame:FindFirstChildOfClass("UIStroke"), "Color", "Accent")
+    local pTop = Create("Frame", { Size = UDim2.new(1, 0, 0, 34), ZIndex = 21, Parent = PickerFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 10) }) })
+    RegisterTheme(pTop, "BackgroundColor3", "Header")
+    MakeDraggable(pTop, PickerFrame)
+    MakeResizable4Way(PickerFrame, Vector2.new(300, 210), Vector2.new(760, 620))
+    local pTitle = Create("TextLabel", { Size = UDim2.new(1, -60, 1, 0), Position = UDim2.new(0, 10, 0, 0), BackgroundTransparency = 1, ZIndex = 22, Font = Enum.Font.GothamBold, Text = "Support Scripts", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Parent = pTop }); RegisterTheme(pTitle, "TextColor3", "Text")
+    local pClose = Create("TextButton", { Size = UDim2.new(0, 24, 0, 22), Position = UDim2.new(1, -32, 0.5, -11), ZIndex = 22, Font = Enum.Font.GothamBold, Text = "x", TextSize = 12, Parent = pTop }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(pClose, "BackgroundColor3", "Element"); RegisterTheme(pClose, "TextColor3", "Text")
+    pClose.MouseButton1Click:Connect(function() CloseAnimated(PickerFrame, 0, 0.18) end)
+
+    local pSearch = Create("TextBox", { Size = UDim2.new(1, -120, 0, 24), Position = UDim2.new(0, 10, 0, 42), ZIndex = 22, Font = Enum.Font.Gotham, PlaceholderText = "Search game...", Text = "", TextSize = 11, Parent = PickerFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(pSearch, "BackgroundColor3", "Element"); RegisterTheme(pSearch, "TextColor3", "Text")
+    local filterMode = "All"
+    local pFilter = Create("TextButton", { Size = UDim2.new(0, 92, 0, 24), Position = UDim2.new(1, -102, 0, 42), ZIndex = 22, Font = Enum.Font.GothamBold, Text = "All", TextSize = 10, Parent = PickerFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(pFilter, "BackgroundColor3", "Element"); RegisterTheme(pFilter, "TextColor3", "Accent")
+
+    local GridScroll = Create("ScrollingFrame", { Size = UDim2.new(1, -20, 1, -76), Position = UDim2.new(0, 10, 0, 72), BackgroundTransparency = 1, ScrollBarThickness = 3, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21, Parent = PickerFrame })
+    Create("UIGridLayout", { CellSize = UDim2.new(0, 132, 0, 122), CellPadding = UDim2.new(0, 8, 0, 8), Parent = GridScroll })
+
+    local detailTargetPos = UDim2.new(0.5, -155, 0.5, -107)
+    local DetailFrame = Create("CanvasGroup", { Size = UDim2.new(0, 310, 0, 215), Position = detailTargetPos, Visible = false, ZIndex = 30, Parent = ScreenGui }, { Create("UICorner", { CornerRadius = UDim.new(0, 10) }) })
+    RegisterTheme(DetailFrame, "BackgroundColor3", "Header")
+    local dImg = Create("ImageLabel", { Size = UDim2.new(1, -16, 0, 95), Position = UDim2.new(0, 8, 0, 8), ScaleType = Enum.ScaleType.Crop, Image = FallbackThumb, ZIndex = 31, Parent = DetailFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    local dTitle = Create("TextLabel", { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 0, 108), BackgroundTransparency = 1, ZIndex = 31, Font = Enum.Font.GothamBold, Text = "", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Parent = DetailFrame }); RegisterTheme(dTitle, "TextColor3", "Text")
+    local dDesc = Create("TextLabel", { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, 128), BackgroundTransparency = 1, ZIndex = 31, Font = Enum.Font.Gotham, Text = "", TextSize = 10, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = DetailFrame }); RegisterTheme(dDesc, "TextColor3", "SubText")
+    local dRun = Create("TextButton", { Size = UDim2.new(0, 140, 0, 30), Position = UDim2.new(0, 8, 1, -38), ZIndex = 31, Font = Enum.Font.GothamBold, Text = "Execute", TextSize = 11, Parent = DetailFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(dRun, "BackgroundColor3", "Accent"); RegisterTheme(dRun, "TextColor3", "Text")
+    local dCancel = Create("TextButton", { Size = UDim2.new(0, 140, 0, 30), Position = UDim2.new(1, -148, 1, -38), ZIndex = 31, Font = Enum.Font.GothamBold, Text = "Cancel", TextSize = 11, Parent = DetailFrame }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+    RegisterTheme(dCancel, "BackgroundColor3", "Element"); RegisterTheme(dCancel, "TextColor3", "Text")
+    dCancel.MouseButton1Click:Connect(function() CloseAnimated(DetailFrame, 0, 0.16) end)
+
+    local function DestroyWindow()
         if isClosing then return end
         isClosing = true
-        Tween(MainScale, 0.22, { Scale = 0.9 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        local exitTween = Tween(MainFrame, 0.22, {
-            Position = UDim2.new(MainFrame.Position.X.Scale, MainFrame.Position.X.Offset - 40, MainFrame.Position.Y.Scale, MainFrame.Position.Y.Offset),
-            GroupTransparency = 1
-        }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        exitTween.Completed:Wait()
-        ScreenGui:Destroy()
-    end)
-
-    MakeDraggable(TopBar, MainFrame)
-
-    local ContentLayout = Create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Vertical,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = ContentScroll
-    })
-
-    ContentLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        ContentScroll.CanvasSize = UDim2.new(0, 0, 0, ContentLayout.AbsoluteContentSize.Y + 8)
-    end)
-
-    local function AttachControls(parentContainer, widthOffset)
-        local ContainerObj = {}
-        local itemWidth = UDim2.new(1, widthOffset or 0, 0, 30)
-
-        function ContainerObj:Section(sectionText)
-            local secLabel = Create("TextLabel", {
-                Size = UDim2.new(1, widthOffset or 0, 0, 16),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamBold,
-                Text = " " .. string.upper(tostring(sectionText or "SECTION")),
-                TextSize = 9,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                Parent = parentContainer
-            })
-            RegisterTheme(secLabel, "TextColor3", "Accent")
-        end
-
-        function ContainerObj:Label(labelText, labelIcon)
-            local LabelObj = {}
-
-            local LabelFrame = Create("Frame", {
-                Size = UDim2.new(1, widthOffset or 0, 0, 28),
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(LabelFrame, "BackgroundColor3", "Element")
-
-            local LStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = LabelFrame
-            })
-            RegisterTheme(LStroke, "Color", "Border")
-
-            local LIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(labelIcon or "info"),
-                Parent = LabelFrame
-            })
-            RegisterTheme(LIcon, "ImageColor3", "Accent")
-
-            local LText = Create("TextLabel", {
-                Size = UDim2.new(1, -34, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamMedium,
-                Text = tostring(labelText or ""),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = LabelFrame
-            })
-            RegisterTheme(LText, "TextColor3", "Text")
-
-            table.insert(searchableItems, { Name = tostring(labelText or ""), Frame = LabelFrame })
-
-            function LabelObj:Set(newText)
-                LText.Text = tostring(newText or "")
-            end
-
-            function LabelObj:SetIcon(newIcon)
-                LIcon.Image = GetIcon(newIcon)
-            end
-
-            function LabelObj:GetText()
-                return LText.Text
-            end
-
-            return LabelObj
-        end
-
-        function ContainerObj:Timer(timerLabel, initialSeconds, onFinish, autoStart, timerIcon)
-            local TimerObj = {}
-            local defaultDuration = math.max(0, tonumber(initialSeconds) or 0)
-            local remaining = defaultDuration
-            local running = (autoStart ~= false) and (remaining > 0)
-            local firedFinish = false
-
-            local TimerFrame = Create("Frame", {
-                Size = UDim2.new(1, widthOffset or 0, 0, 30),
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(TimerFrame, "BackgroundColor3", "Element")
-
-            local TStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = TimerFrame
-            })
-            RegisterTheme(TStroke, "Color", "Border")
-
-            local TIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(timerIcon or "clock"),
-                Parent = TimerFrame
-            })
-            RegisterTheme(TIcon, "ImageColor3", "Accent")
-
-            local TTitle = Create("TextLabel", {
-                Size = UDim2.new(1, -96, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(timerLabel or "Timer"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = TimerFrame
-            })
-            RegisterTheme(TTitle, "TextColor3", "Text")
-
-            local TimeBadge = Create("Frame", {
-                Size = UDim2.new(0, 56, 0, 20),
-                Position = UDim2.new(1, -62, 0.5, -10),
-                Parent = TimerFrame
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 5) })
-            })
-            RegisterTheme(TimeBadge, "BackgroundColor3", "Header")
-
-            local BadgeStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = TimeBadge
-            })
-            RegisterTheme(BadgeStroke, "Color", "Border")
-
-            local TimeText = Create("TextLabel", {
-                Size = UDim2.new(1, 0, 1, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamBold,
-                Text = FormatSeconds(remaining),
-                TextSize = 11,
-                Parent = TimeBadge
-            })
-            RegisterTheme(TimeText, "TextColor3", "Accent")
-
-            local function UpdateDisplay()
-                TimeText.Text = FormatSeconds(remaining)
-            end
-
-            task.spawn(function()
-                while TimerFrame and TimerFrame.Parent do
-                    task.wait(1)
-                    if not (TimerFrame and TimerFrame.Parent) then break end
-                    if running and remaining > 0 then
-                        remaining -= 1
-                        UpdateDisplay()
-                        if remaining <= 0 then
-                            running = false
-                            if not firedFinish then
-                                firedFinish = true
-                                CustomUI:Notify(tostring(timerLabel or "Timer"), "Time is up!", 2.5, timerIcon or "clock")
-                                if onFinish then
-                                    task.spawn(onFinish)
-                                end
-                            end
-                        end
-                    end
-                end
-            end)
-
-            table.insert(searchableItems, { Name = tostring(timerLabel or "Timer"), Frame = TimerFrame })
-
-            function TimerObj:Start(newSeconds)
-                if newSeconds ~= nil then
-                    remaining = math.max(0, math.floor(tonumber(newSeconds) or 0))
-                    UpdateDisplay()
-                end
-                if remaining > 0 then
-                    firedFinish = false
-                    running = true
-                end
-            end
-
-            function TimerObj:Pause()
-                running = false
-            end
-
-            function TimerObj:Reset(newSeconds)
-                running = false
-                firedFinish = false
-                remaining = math.max(0, math.floor(tonumber(newSeconds or defaultDuration) or 0))
-                UpdateDisplay()
-            end
-
-            function TimerObj:SetTime(seconds)
-                remaining = math.max(0, math.floor(tonumber(seconds) or 0))
-                firedFinish = (remaining <= 0)
-                UpdateDisplay()
-            end
-
-            function TimerObj:SetLabel(newLabel)
-                TTitle.Text = tostring(newLabel or "")
-            end
-
-            function TimerObj:GetRemaining()
-                return remaining
-            end
-
-            function TimerObj:IsRunning()
-                return running
-            end
-
-            return TimerObj
-        end
-
-        function ContainerObj:Button(btnText, callback, btnIcon)
-            local Btn = Create("TextButton", {
-                Size = itemWidth,
-                Text = "",
-                AutoButtonColor = false,
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(Btn, "BackgroundColor3", "Element")
-
-            local BStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = Btn
-            })
-            RegisterTheme(BStroke, "Color", "Border")
-
-            local BIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(btnIcon or "play"),
-                Parent = Btn
-            })
-            RegisterTheme(BIcon, "ImageColor3", "Accent")
-
-            local BText = Create("TextLabel", {
-                Size = UDim2.new(1, -36, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(btnText or "Button"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = Btn
-            })
-            RegisterTheme(BText, "TextColor3", "Text")
-
-            Btn.MouseEnter:Connect(function()
-                Tween(Btn, 0.15, { BackgroundColor3 = CurrentTheme.ElementHover })
-            end)
-
-            Btn.MouseLeave:Connect(function()
-                Tween(Btn, 0.15, { BackgroundColor3 = CurrentTheme.Element })
-            end)
-
-            Btn.MouseButton1Click:Connect(function()
-                Tween(BStroke, 0.1, { Color = CurrentTheme.Accent })
-                task.delay(0.15, function()
-                    if BStroke and BStroke.Parent then
-                        Tween(BStroke, 0.15, { Color = CurrentTheme.Border })
-                    end
-                end)
-                CustomUI:Notify(tostring(btnText or "Button"), "Action executed", 2, btnIcon or "play")
-                if callback then
-                    task.spawn(callback)
-                end
-            end)
-
-            table.insert(searchableItems, { Name = tostring(btnText or "Button"), Frame = Btn })
-        end
-
-        function ContainerObj:Toggle(togText, defaultState, callback, togIcon)
-            local ToggleObj = {}
-            local state = defaultState or false
-
-            local TogFrame = Create("TextButton", {
-                Size = itemWidth,
-                Text = "",
-                AutoButtonColor = false,
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(TogFrame, "BackgroundColor3", "Element")
-
-            local TStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = TogFrame
-            })
-            RegisterTheme(TStroke, "Color", "Border")
-
-            local TIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(togIcon or "zap"),
-                Parent = TogFrame
-            })
-            RegisterTheme(TIcon, "ImageColor3", "Accent")
-
-            local TText = Create("TextLabel", {
-                Size = UDim2.new(1, -72, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(togText or "Toggle"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = TogFrame
-            })
-            RegisterTheme(TText, "TextColor3", "Text")
-
-            local SwitchBg = Create("Frame", {
-                Size = UDim2.new(0, 32, 0, 16),
-                Position = UDim2.new(1, -40, 0.5, -8),
-                BackgroundColor3 = state and CurrentTheme.Accent or CurrentTheme.Header,
-                Parent = TogFrame
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-            })
-
-            local SwitchKnob = Create("Frame", {
-                Size = UDim2.new(0, 12, 0, 12),
-                Position = state and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6),
-                BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-                Parent = SwitchBg
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-            })
-
-            local function UpdateVisual()
-                if state then
-                    Tween(SwitchBg, 0.2, { BackgroundColor3 = CurrentTheme.Accent })
-                    Tween(SwitchKnob, 0.2, { Position = UDim2.new(1, -14, 0.5, -6) })
-                else
-                    Tween(SwitchBg, 0.2, { BackgroundColor3 = CurrentTheme.Header })
-                    Tween(SwitchKnob, 0.2, { Position = UDim2.new(0, 2, 0.5, -6) })
-                end
-            end
-
-            function ToggleObj:Set(newState)
-                state = newState
-                UpdateVisual()
-                CustomUI:Notify(tostring(togText or "Toggle"), state and "Enabled" or "Disabled", 2, togIcon or "zap")
-                if callback then
-                    task.spawn(callback, state)
-                end
-            end
-
-            function ToggleObj:Get()
-                return state
-            end
-
-            TogFrame.MouseButton1Click:Connect(function()
-                state = not state
-                UpdateVisual()
-                CustomUI:Notify(tostring(togText or "Toggle"), state and "Enabled" or "Disabled", 2, togIcon or "zap")
-                if callback then
-                    task.spawn(callback, state)
-                end
-            end)
-
-            if state and callback then
-                task.spawn(callback, state)
-            end
-
-            table.insert(searchableItems, { Name = tostring(togText or "Toggle"), Frame = TogFrame })
-
-            return ToggleObj
-        end
-
-        function ContainerObj:Slider(sliderText, minVal, maxVal, defaultVal, callback, sliderIcon)
-            local SliderObj = {}
-            minVal = minVal or 0
-            maxVal = maxVal or 100
-            local currentVal = math.clamp(defaultVal or minVal, minVal, maxVal)
-            local draggingSlider = false
-
-            local SliderFrame = Create("Frame", {
-                Size = UDim2.new(1, widthOffset or 0, 0, 42),
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(SliderFrame, "BackgroundColor3", "Element")
-
-            local SStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = SliderFrame
-            })
-            RegisterTheme(SStroke, "Color", "Border")
-
-            local SIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 13, 0, 13),
-                Position = UDim2.new(0, 8, 0, 6),
-                BackgroundTransparency = 1,
-                Image = GetIcon(sliderIcon or "sliders"),
-                Parent = SliderFrame
-            })
-            RegisterTheme(SIcon, "ImageColor3", "Accent")
-
-            local SText = Create("TextLabel", {
-                Size = UDim2.new(1, -74, 0, 18),
-                Position = UDim2.new(0, 26, 0, 3),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(sliderText or "Slider"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = SliderFrame
-            })
-            RegisterTheme(SText, "TextColor3", "Text")
-
-            local SValBox = Create("TextBox", {
-                Size = UDim2.new(0, 40, 0, 17),
-                Position = UDim2.new(1, -46, 0, 4),
-                Font = Enum.Font.GothamBold,
-                Text = tostring(currentVal),
-                TextSize = 10,
-                ClearTextOnFocus = false,
-                Parent = SliderFrame
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 4) })
-            })
-            RegisterTheme(SValBox, "BackgroundColor3", "Header")
-            RegisterTheme(SValBox, "TextColor3", "Accent")
-
-            local SValStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = SValBox
-            })
-            RegisterTheme(SValStroke, "Color", "Border")
-
-            local Track = Create("TextButton", {
-                Size = UDim2.new(1, -16, 0, 6),
-                Position = UDim2.new(0, 8, 0, 29),
-                Text = "",
-                AutoButtonColor = false,
-                Parent = SliderFrame
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-            })
-            RegisterTheme(Track, "BackgroundColor3", "Header")
-
-            local initialRatio = (currentVal - minVal) / math.max(1, (maxVal - minVal))
-            local Fill = Create("Frame", {
-                Size = UDim2.new(initialRatio, 0, 1, 0),
-                Parent = Track
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-            })
-            RegisterTheme(Fill, "BackgroundColor3", "Accent")
-
-            local function ApplyValue(val, notifyUser)
-                currentVal = math.clamp(math.floor(val + 0.5), minVal, maxVal)
-                local ratio = (currentVal - minVal) / math.max(1, (maxVal - minVal))
-                SValBox.Text = tostring(currentVal)
-                Fill.Size = UDim2.new(ratio, 0, 1, 0)
-                if notifyUser then
-                    CustomUI:Notify(tostring(sliderText or "Slider"), "Value set to " .. tostring(currentVal), 2, sliderIcon or "sliders")
-                end
-                if callback then
-                    task.spawn(callback, currentVal)
-                end
-            end
-
-            SValBox.FocusLost:Connect(function()
-                local typed = tonumber(SValBox.Text)
-                if typed then
-                    ApplyValue(typed, true)
-                else
-                    SValBox.Text = tostring(currentVal)
-                end
-            end)
-
-            local function SetSliderFromInput(input)
-                local ratio = math.clamp((input.Position.X - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
-                ApplyValue(minVal + (maxVal - minVal) * ratio, false)
-            end
-
-            Track.InputBegan:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                    draggingSlider = true
-                    SetSliderFromInput(input)
-                end
-            end)
-
-            UserInputService.InputChanged:Connect(function(input)
-                if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                    SetSliderFromInput(input)
-                end
-            end)
-
-            UserInputService.InputEnded:Connect(function(input)
-                if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-                    draggingSlider = false
-                    CustomUI:Notify(tostring(sliderText or "Slider"), "Value set to " .. tostring(currentVal), 2, sliderIcon or "sliders")
-                end
-            end)
-
-            function SliderObj:Set(val)
-                ApplyValue(val, true)
-            end
-
-            function SliderObj:Get()
-                return currentVal
-            end
-
-            table.insert(searchableItems, { Name = tostring(sliderText or "Slider"), Frame = SliderFrame })
-
-            return SliderObj
-        end
-
-        function ContainerObj:Dropdown(dropText, optionsList, callback, dropIcon)
-            local DropObj = {}
-            local isDropped = false
-            optionsList = optionsList or {}
-
-            local DropFrame = Create("Frame", {
-                Size = itemWidth,
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(DropFrame, "BackgroundColor3", "Element")
-
-            local DStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = DropFrame
-            })
-            RegisterTheme(DStroke, "Color", "Border")
-
-            local DropBtn = Create("TextButton", {
-                Size = UDim2.new(1, 0, 0, 30),
-                BackgroundTransparency = 1,
-                Text = "",
-                Parent = DropFrame
-            })
-
-            local DIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(dropIcon or "palette"),
-                Parent = DropBtn
-            })
-            RegisterTheme(DIcon, "ImageColor3", "Accent")
-
-            local DText = Create("TextLabel", {
-                Size = UDim2.new(1, -54, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(dropText or "Select Option"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = DropBtn
-            })
-            RegisterTheme(DText, "TextColor3", "Text")
-
-            local DArrow = Create("ImageLabel", {
-                Size = UDim2.new(0, 13, 0, 13),
-                Position = UDim2.new(1, -22, 0.5, -6.5),
-                BackgroundTransparency = 1,
-                Image = GetIcon("chevron-down"),
-                Parent = DropBtn
-            })
-            RegisterTheme(DArrow, "ImageColor3", "SubText")
-
-            local OptionsHolder = Create("Frame", {
-                Size = UDim2.new(1, -8, 0, 0),
-                Position = UDim2.new(0, 4, 0, 32),
-                BackgroundTransparency = 1,
-                Visible = false,
-                Parent = DropFrame
-            })
-
-            local OptionsLayout = Create("UIListLayout", {
-                FillDirection = Enum.FillDirection.Vertical,
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Padding = UDim.new(0, 4),
-                Parent = OptionsHolder
-            })
-
-            local function BuildOptions(list)
-                for _, child in ipairs(OptionsHolder:GetChildren()) do
-                    if child:IsA("TextButton") then
-                        child:Destroy()
-                    end
-                end
-
-                for _, opt in ipairs(list) do
-                    local OptBtn = Create("TextButton", {
-                        Size = UDim2.new(1, 0, 0, 24),
-                        Font = Enum.Font.Gotham,
-                        Text = tostring(opt),
-                        TextSize = 11,
-                        AutoButtonColor = false,
-                        Parent = OptionsHolder
-                    }, {
-                        Create("UICorner", { CornerRadius = UDim.new(0, 5) })
-                    })
-                    RegisterTheme(OptBtn, "BackgroundColor3", "Header")
-                    RegisterTheme(OptBtn, "TextColor3", "Text")
-
-                    OptBtn.MouseButton1Click:Connect(function()
-                        DText.Text = tostring(dropText) .. ": " .. tostring(opt)
-                        isDropped = false
-                        OptionsHolder.Visible = false
-                        Tween(DArrow, 0.2, { Rotation = 0 })
-                        Tween(DropFrame, 0.2, { Size = itemWidth })
-                        CustomUI:Notify(tostring(dropText or "Dropdown"), "Selected: " .. tostring(opt), 2, dropIcon or "palette")
-                        if callback then
-                            task.spawn(callback, opt)
-                        end
-                    end)
-                end
-            end
-
-            BuildOptions(optionsList)
-
-            DropBtn.MouseButton1Click:Connect(function()
-                isDropped = not isDropped
-                local totalHeight = OptionsLayout.AbsoluteContentSize.Y
-                if isDropped then
-                    OptionsHolder.Visible = true
-                    Tween(DArrow, 0.2, { Rotation = 180 })
-                    Tween(DropFrame, 0.2, { Size = UDim2.new(1, widthOffset or 0, 0, 38 + totalHeight) })
-                else
-                    Tween(DArrow, 0.2, { Rotation = 0 })
-                    local closeDrop = Tween(DropFrame, 0.2, { Size = itemWidth })
-                    closeDrop.Completed:Connect(function()
-                        if not isDropped then
-                            OptionsHolder.Visible = false
-                        end
-                    end)
-                end
-            end)
-
-            function DropObj:Refresh(newList)
-                optionsList = newList or {}
-                BuildOptions(optionsList)
-                if isDropped then
-                    local totalHeight = OptionsLayout.AbsoluteContentSize.Y
-                    DropFrame.Size = UDim2.new(1, widthOffset or 0, 0, 38 + totalHeight)
-                end
-            end
-
-            table.insert(searchableItems, { Name = tostring(dropText or "Dropdown"), Frame = DropFrame })
-
-            return DropObj
-        end
-
-        function ContainerObj:TextBox(boxText, defaultText, placeholderText, callback, boxIcon)
-            local BoxObj = {}
-
-            local BoxFrame = Create("Frame", {
-                Size = itemWidth,
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(BoxFrame, "BackgroundColor3", "Element")
-
-            local BStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = BoxFrame
-            })
-            RegisterTheme(BStroke, "Color", "Border")
-
-            local BIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(boxIcon or "user"),
-                Parent = BoxFrame
-            })
-            RegisterTheme(BIcon, "ImageColor3", "Accent")
-
-            local BLabel = Create("TextLabel", {
-                Size = UDim2.new(1, -124, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(boxText or "Input"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = BoxFrame
-            })
-            RegisterTheme(BLabel, "TextColor3", "Text")
-
-            local Input = Create("TextBox", {
-                Size = UDim2.new(0, 88, 0, 20),
-                Position = UDim2.new(1, -94, 0.5, -10),
-                Font = Enum.Font.Gotham,
-                Text = tostring(defaultText or ""),
-                PlaceholderText = tostring(placeholderText or "Type..."),
-                TextSize = 10,
-                ClearTextOnFocus = false,
-                Parent = BoxFrame
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 5) })
-            })
-            RegisterTheme(Input, "BackgroundColor3", "Header")
-            RegisterTheme(Input, "PlaceholderColor3", "SubText")
-            RegisterTheme(Input, "TextColor3", "Text")
-
-            local IStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = Input
-            })
-            RegisterTheme(IStroke, "Color", "Border")
-
-            Input.FocusLost:Connect(function()
-                CustomUI:Notify(tostring(boxText or "Input"), "Updated: " .. Input.Text, 2, boxIcon or "user")
-                if callback then
-                    task.spawn(callback, Input.Text)
-                end
-            end)
-
-            function BoxObj:Set(txt)
-                Input.Text = tostring(txt or "")
-            end
-
-            function BoxObj:Get()
-                return Input.Text
-            end
-
-            table.insert(searchableItems, { Name = tostring(boxText or "Input"), Frame = BoxFrame })
-
-            return BoxObj
-        end
-
-        function ContainerObj:Keybind(bindText, defaultKey, callback, bindIcon)
-            local currentKey = defaultKey or Enum.KeyCode.F
-            local listening = false
-
-            local BindFrame = Create("Frame", {
-                Size = itemWidth,
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-            })
-            RegisterTheme(BindFrame, "BackgroundColor3", "Element")
-
-            local KStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = BindFrame
-            })
-            RegisterTheme(KStroke, "Color", "Border")
-
-            local KIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 14, 0, 14),
-                Position = UDim2.new(0, 8, 0.5, -7),
-                BackgroundTransparency = 1,
-                Image = GetIcon(bindIcon or "keyboard"),
-                Parent = BindFrame
-            })
-            RegisterTheme(KIcon, "ImageColor3", "Accent")
-
-            local KLabel = Create("TextLabel", {
-                Size = UDim2.new(1, -86, 1, 0),
-                Position = UDim2.new(0, 28, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamSemibold,
-                Text = tostring(bindText or "Keybind"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = BindFrame
-            })
-            RegisterTheme(KLabel, "TextColor3", "Text")
-
-            local KeyBtn = Create("TextButton", {
-                Size = UDim2.new(0, 50, 0, 20),
-                Position = UDim2.new(1, -56, 0.5, -10),
-                Font = Enum.Font.GothamBold,
-                Text = currentKey.Name,
-                TextSize = 10,
-                AutoButtonColor = false,
-                Parent = BindFrame
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 5) })
-            })
-            RegisterTheme(KeyBtn, "BackgroundColor3", "Header")
-            RegisterTheme(KeyBtn, "TextColor3", "Accent")
-
-            local KeyStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = KeyBtn
-            })
-            RegisterTheme(KeyStroke, "Color", "Border")
-
-            KeyBtn.MouseButton1Click:Connect(function()
-                listening = true
-                KeyBtn.Text = "..."
-            end)
-
-            UserInputService.InputBegan:Connect(function(input, gp)
-                if listening and input.UserInputType == Enum.UserInputType.Keyboard then
-                    listening = false
-                    currentKey = input.KeyCode
-                    KeyBtn.Text = currentKey.Name
-                    CustomUI:Notify(tostring(bindText or "Keybind"), "Set to " .. currentKey.Name, 2, bindIcon or "keyboard")
-                elseif not gp and input.KeyCode == currentKey then
-                    if callback then
-                        task.spawn(callback, currentKey)
-                    end
-                end
-            end)
-
-            table.insert(searchableItems, { Name = tostring(bindText or "Keybind"), Frame = BindFrame })
-        end
-
-        function ContainerObj:CreateFolder(folderName, folderIcon)
-            local isOpen = true
-
-            local FolderFrame = Create("Frame", {
-                Size = UDim2.new(1, widthOffset or 0, 0, 32),
-                ClipsDescendants = true,
-                Parent = parentContainer
-            }, {
-                Create("UICorner", { CornerRadius = UDim.new(0, 8) })
-            })
-            RegisterTheme(FolderFrame, "BackgroundColor3", "Header")
-
-            local FolderStroke = Create("UIStroke", {
-                Thickness = 1,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Parent = FolderFrame
-            })
-            RegisterTheme(FolderStroke, "Color", "Border")
-
-            local FolderHeader = Create("TextButton", {
-                Size = UDim2.new(1, 0, 0, 32),
-                BackgroundTransparency = 1,
-                Text = "",
-                Parent = FolderFrame
-            })
-
-            local FIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 15, 0, 15),
-                Position = UDim2.new(0, 9, 0.5, -7.5),
-                BackgroundTransparency = 1,
-                Image = GetIcon(folderIcon or "folder"),
-                Parent = FolderHeader
-            })
-            RegisterTheme(FIcon, "ImageColor3", "Accent")
-
-            local FTitle = Create("TextLabel", {
-                Size = UDim2.new(1, -54, 1, 0),
-                Position = UDim2.new(0, 30, 0, 0),
-                BackgroundTransparency = 1,
-                Font = Enum.Font.GothamBold,
-                Text = tostring(folderName or "Folder"),
-                TextSize = 11,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = FolderHeader
-            })
-            RegisterTheme(FTitle, "TextColor3", "Text")
-
-            local ArrowIcon = Create("ImageLabel", {
-                Size = UDim2.new(0, 13, 0, 13),
-                Position = UDim2.new(1, -22, 0.5, -6.5),
-                BackgroundTransparency = 1,
-                Image = GetIcon("chevron-down"),
-                Rotation = 180,
-                Parent = FolderHeader
-            })
-            RegisterTheme(ArrowIcon, "ImageColor3", "SubText")
-
-            local ItemsContainer = Create("Frame", {
-                Size = UDim2.new(1, -10, 0, 0),
-                Position = UDim2.new(0, 5, 0, 34),
-                BackgroundTransparency = 1,
-                ClipsDescendants = true,
-                Parent = FolderFrame
-            })
-
-            local ItemsLayout = Create("UIListLayout", {
-                FillDirection = Enum.FillDirection.Vertical,
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Padding = UDim.new(0, 5),
-                Parent = ItemsContainer
-            })
-
-            local function UpdateFolderSize()
-                local contentHeight = ItemsLayout.AbsoluteContentSize.Y
-                ItemsContainer.Size = UDim2.new(1, -10, 0, contentHeight)
-                if isOpen then
-                    FolderFrame.Size = UDim2.new(1, widthOffset or 0, 0, 40 + contentHeight)
-                else
-                    FolderFrame.Size = UDim2.new(1, widthOffset or 0, 0, 32)
-                end
-            end
-
-            ItemsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateFolderSize)
-
-            FolderHeader.MouseButton1Click:Connect(function()
-                isOpen = not isOpen
-                local contentHeight = ItemsLayout.AbsoluteContentSize.Y
-                if isOpen then
-                    ItemsContainer.Visible = true
-                    Tween(ArrowIcon, 0.2, { Rotation = 180 })
-                    Tween(FolderFrame, 0.2, { Size = UDim2.new(1, widthOffset or 0, 0, 40 + contentHeight) })
-                else
-                    Tween(ArrowIcon, 0.2, { Rotation = 0 })
-                    local closeFolder = Tween(FolderFrame, 0.2, { Size = UDim2.new(1, widthOffset or 0, 0, 32) })
-                    closeFolder.Completed:Connect(function()
-                        if not isOpen then
-                            ItemsContainer.Visible = false
-                        end
-                    end)
-                end
-            end)
-
-            return AttachControls(ItemsContainer, 0)
-        end
-
-        return ContainerObj
+        if statsConn then statsConn:Disconnect() end
+        if DetailFrame.Visible then CloseAnimated(DetailFrame, 0, 0.14) end
+        if PickerFrame.Visible then CloseAnimated(PickerFrame, 0, 0.16) end
+        CloseAnimated(MainFrame, -36, 0.24, function()
+            if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end
+        end)
     end
 
-    return AttachControls(ContentScroll, -4)
+    CloseBtn.MouseButton1Click:Connect(DestroyWindow)
+
+    local pendingGame
+    dRun.MouseButton1Click:Connect(function()
+        if not pendingGame then return end
+        CloseAnimated(DetailFrame, 0, 0.14)
+        CloseAnimated(PickerFrame, 0, 0.18)
+        CustomUI:Notify("Executing", pendingGame.Title, 2, "play")
+        if pendingGame.Callback then
+            task.spawn(pendingGame.Callback)
+        elseif pendingGame.Url and pendingGame.Url ~= "" then
+            task.spawn(function() loadstring(game:HttpGet(pendingGame.Url))() end)
+        end
+    end)
+
+    local function RebuildGrid()
+        for _, c in ipairs(GridScroll:GetChildren()) do
+            if c:IsA("Frame") then c:Destroy() end
+        end
+        local q = string.lower(pSearch.Text)
+        for _, item in ipairs(supportedGames) do
+            local matchQ = q == "" or string.find(string.lower(item.Title), q, 1, true) or string.find(string.lower(item.GameName or ""), q, 1, true)
+            local matchF = (filterMode == "All") or (filterMode == "Verified" and item.Verified) or (filterMode == "Favorites" and favorites[item.Title])
+            if matchQ and matchF then
+                local isCurrent = item.PlaceId and game.PlaceId == item.PlaceId
+                local card = Create("Frame", { ZIndex = 22, Parent = GridScroll }, { Create("UICorner", { CornerRadius = UDim.new(0, 7) }) })
+                RegisterTheme(card, "BackgroundColor3", "Element")
+                local img = Create("ImageButton", { Size = UDim2.new(1, -8, 0, 70), Position = UDim2.new(0, 4, 0, 4), ScaleType = Enum.ScaleType.Crop, Image = item.Image or FallbackThumb, ZIndex = 23, Parent = card }, { Create("UICorner", { CornerRadius = UDim.new(0, 5) }) })
+                local lbl = Create("TextLabel", { Size = UDim2.new(1, -34, 0, 36), Position = UDim2.new(0, 6, 0, 78), BackgroundTransparency = 1, ZIndex = 23, Font = Enum.Font.GothamBold, Text = (isCurrent and "[ACTIVE] " or "") .. item.Title, TextSize = 10, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = card }); RegisterTheme(lbl, "TextColor3", isCurrent and "Accent" or "Text")
+                local fav = Create("TextButton", { Size = UDim2.new(0, 22, 0, 22), Position = UDim2.new(1, -26, 1, -28), ZIndex = 24, Font = Enum.Font.GothamBold, Text = favorites[item.Title] and "*" or "+", TextSize = 12, Parent = card }, { Create("UICorner", { CornerRadius = UDim.new(0, 5) }) })
+                RegisterTheme(fav, "BackgroundColor3", "Header"); RegisterTheme(fav, "TextColor3", "Accent")
+                fav.MouseButton1Click:Connect(function() favorites[item.Title] = not favorites[item.Title]; RebuildGrid() end)
+                img.MouseButton1Click:Connect(function()
+                    pendingGame = item
+                    dImg.Image = item.Image or FallbackThumb
+                    dTitle.Text = item.Title
+                    dDesc.Text = item.Description or (item.GameName or "Supported Script")
+                    OpenAnimated(DetailFrame, detailTargetPos, 0, 0.2)
+                end)
+            end
+        end
+    end
+
+    pSearch:GetPropertyChangedSignal("Text"):Connect(RebuildGrid)
+    pFilter.MouseButton1Click:Connect(function()
+        filterMode = filterMode == "All" and "Verified" or (filterMode == "Verified" and "Favorites" or "All")
+        pFilter.Text = filterMode
+        RebuildGrid()
+    end)
+    PickerBtn.MouseButton1Click:Connect(function()
+        if PickerFrame.Visible then
+            CloseAnimated(PickerFrame, 0, 0.18)
+        else
+            RebuildGrid()
+            OpenAnimated(PickerFrame, pickerTargetPos, 0, 0.22)
+        end
+    end)
+
+    OpenAnimated(MainFrame, mainTargetPos, -32, 0.28)
+
+    local WindowObj = {}
+    function WindowObj:AddSupportedScript(cfg) table.insert(supportedGames, cfg); if PickerFrame.Visible then RebuildGrid() end end
+    function WindowObj:OpenScriptPicker() RebuildGrid(); OpenAnimated(PickerFrame, pickerTargetPos, 0, 0.22) end
+    function WindowObj:Destroy() DestroyWindow() end
+
+    local function AttachControls(parentContainer)
+        local obj = {}
+
+        function obj:Section(txt)
+            local l = Create("TextLabel", { Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = " " .. string.upper(tostring(txt or "SECTION")), TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left, Parent = parentContainer })
+            RegisterTheme(l, "TextColor3", "Accent")
+        end
+
+        function obj:Label(txt)
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 28), Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+            local l = Create("TextLabel", { Size = UDim2.new(1, -14, 1, 0), Position = UDim2.new(0, 10, 0, 0), BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, Text = tostring(txt or ""), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f }); RegisterTheme(l, "TextColor3", "Text")
+            table.insert(searchableItems, { Name = tostring(txt or ""), Frame = f })
+            return { Set = function(_, v) l.Text = tostring(v) end, GetText = function() return l.Text end }
+        end
+
+        function obj:Timer(timerLabel, initialSeconds, onFinish, autoStart)
+            local remaining = math.max(0, math.floor(tonumber(initialSeconds) or 0))
+            local running = (autoStart ~= false) and (remaining > 0)
+            local fired = false
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 30), Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+            local lbl = Create("TextLabel", { Size = UDim2.new(1, -80, 1, 0), Position = UDim2.new(0, 10, 0, 0), BackgroundTransparency = 1, Font = Enum.Font.GothamSemibold, Text = tostring(timerLabel or "Timer"), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }); RegisterTheme(lbl, "TextColor3", "Text")
+            local val = Create("TextLabel", { Size = UDim2.new(0, 60, 0, 20), Position = UDim2.new(1, -66, 0.5, -10), Font = Enum.Font.GothamBold, Text = FormatSeconds(remaining), TextSize = 11, Parent = f }, { Create("UICorner", { CornerRadius = UDim.new(0, 5) }) })
+            RegisterTheme(val, "BackgroundColor3", "Header"); RegisterTheme(val, "TextColor3", "Accent")
+            task.spawn(function()
+                while f and f.Parent do
+                    task.wait(1)
+                    if not (f and f.Parent) then break end
+                    if running and remaining > 0 then
+                        remaining -= 1
+                        val.Text = FormatSeconds(remaining)
+                        if remaining <= 0 and not fired then
+                            fired = true
+                            running = false
+                            if onFinish then task.spawn(onFinish) end
+                        end
+                    end
+                end
+            end)
+            table.insert(searchableItems, { Name = tostring(timerLabel or "Timer"), Frame = f })
+            return {
+                Start = function(_, s) if s ~= nil then remaining = math.max(0, math.floor(tonumber(s) or 0)) end; fired = false; running = remaining > 0; val.Text = FormatSeconds(remaining) end,
+                Pause = function() running = false end,
+                Reset = function(_, s) running = false; fired = false; remaining = math.max(0, math.floor(tonumber(s or initialSeconds) or 0)); val.Text = FormatSeconds(remaining) end
+            }
+        end
+
+        function obj:Button(txt, cb)
+            local b = Create("TextButton", { Size = UDim2.new(1, 0, 0, 30), Font = Enum.Font.GothamSemibold, Text = tostring(txt or "Button"), TextSize = 11, AutoButtonColor = false, Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(b, "BackgroundColor3", "Element"); RegisterTheme(b, "TextColor3", "Text")
+            b.MouseButton1Click:Connect(function() if cb then task.spawn(cb) end end)
+            table.insert(searchableItems, { Name = tostring(txt or "Button"), Frame = b })
+        end
+
+        function obj:Toggle(txt, default, cb)
+            local state = default or false
+            local b = Create("TextButton", { Size = UDim2.new(1, 0, 0, 30), Font = Enum.Font.GothamSemibold, Text = txt .. ": " .. (state and "ON" or "OFF"), TextSize = 11, AutoButtonColor = false, Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(b, "BackgroundColor3", "Element"); RegisterTheme(b, "TextColor3", state and "Accent" or "Text")
+            b.MouseButton1Click:Connect(function()
+                state = not state
+                b.Text = txt .. ": " .. (state and "ON" or "OFF")
+                RegisterTheme(b, "TextColor3", state and "Accent" or "Text")
+                if cb then task.spawn(cb, state) end
+            end)
+            table.insert(searchableItems, { Name = tostring(txt or "Toggle"), Frame = b })
+            return { Set = function(_, v) state = not not v; b.Text = txt .. ": " .. (state and "ON" or "OFF"); if cb then task.spawn(cb, state) end end, Get = function() return state end }
+        end
+
+        function obj:Slider(sliderText, minVal, maxVal, defaultVal, cb)
+            minVal = minVal or 0
+            maxVal = maxVal or 100
+            local cur = math.clamp(defaultVal or minVal, minVal, maxVal)
+            local dragging = false
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 42), Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+            local lbl = Create("TextLabel", { Size = UDim2.new(1, -60, 0, 18), Position = UDim2.new(0, 10, 0, 3), BackgroundTransparency = 1, Font = Enum.Font.GothamSemibold, Text = tostring(sliderText or "Slider"), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }); RegisterTheme(lbl, "TextColor3", "Text")
+            local box = Create("TextBox", { Size = UDim2.new(0, 44, 0, 17), Position = UDim2.new(1, -50, 0, 4), Font = Enum.Font.GothamBold, Text = tostring(cur), TextSize = 10, ClearTextOnFocus = false, Parent = f }, { Create("UICorner", { CornerRadius = UDim.new(0, 4) }) })
+            RegisterTheme(box, "BackgroundColor3", "Header"); RegisterTheme(box, "TextColor3", "Accent")
+            local track = Create("TextButton", { Size = UDim2.new(1, -20, 0, 6), Position = UDim2.new(0, 10, 0, 29), Text = "", AutoButtonColor = false, Parent = f }, { Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+            RegisterTheme(track, "BackgroundColor3", "Header")
+            local fill = Create("Frame", { Size = UDim2.new((cur - minVal) / math.max(1, maxVal - minVal), 0, 1, 0), Parent = track }, { Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+            RegisterTheme(fill, "BackgroundColor3", "Accent")
+            local function apply(v)
+                cur = math.clamp(math.floor(v + 0.5), minVal, maxVal)
+                box.Text = tostring(cur)
+                fill.Size = UDim2.new((cur - minVal) / math.max(1, maxVal - minVal), 0, 1, 0)
+                if cb then task.spawn(cb, cur) end
+            end
+            box.FocusLost:Connect(function() local n = tonumber(box.Text); if n then apply(n) else box.Text = tostring(cur) end end)
+            track.InputBegan:Connect(function(inp)
+                if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                    dragging = true
+                    apply(minVal + (maxVal - minVal) * math.clamp((inp.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1))
+                end
+            end)
+            UserInputService.InputChanged:Connect(function(inp)
+                if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+                    apply(minVal + (maxVal - minVal) * math.clamp((inp.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1))
+                end
+            end)
+            UserInputService.InputEnded:Connect(function(inp)
+                if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then dragging = false end
+            end)
+            table.insert(searchableItems, { Name = tostring(sliderText or "Slider"), Frame = f })
+            return { Set = function(_, v) apply(v) end, Get = function() return cur end }
+        end
+
+        function obj:Dropdown(dropText, optionsList, cb)
+            local open = false
+            optionsList = optionsList or {}
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 30), ClipsDescendants = true, Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+            local btn = Create("TextButton", { Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, Font = Enum.Font.GothamSemibold, Text = tostring(dropText or "Select"), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }, { Create("UIPadding", { PaddingLeft = UDim.new(0, 10) }) })
+            RegisterTheme(btn, "TextColor3", "Text")
+            local holder = Create("Frame", { Size = UDim2.new(1, -8, 0, 0), Position = UDim2.new(0, 4, 0, 32), BackgroundTransparency = 1, Visible = false, Parent = f })
+            local layout = Create("UIListLayout", { Padding = UDim.new(0, 4), Parent = holder })
+            local function build(list)
+                for _, c in ipairs(holder:GetChildren()) do if c:IsA("TextButton") then c:Destroy() end end
+                for _, opt in ipairs(list) do
+                    local ob = Create("TextButton", { Size = UDim2.new(1, 0, 0, 24), Font = Enum.Font.Gotham, Text = tostring(opt), TextSize = 11, Parent = holder }, { Create("UICorner", { CornerRadius = UDim.new(0, 5) }) })
+                    RegisterTheme(ob, "BackgroundColor3", "Header"); RegisterTheme(ob, "TextColor3", "Text")
+                    ob.MouseButton1Click:Connect(function()
+                        btn.Text = tostring(dropText) .. ": " .. tostring(opt)
+                        open = false; holder.Visible = false
+                        Tween(f, 0.16, { Size = UDim2.new(1, 0, 0, 30) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+                        if cb then task.spawn(cb, opt) end
+                    end)
+                end
+            end
+            build(optionsList)
+            btn.MouseButton1Click:Connect(function()
+                open = not open
+                holder.Visible = open
+                Tween(f, 0.18, { Size = open and UDim2.new(1, 0, 0, 38 + layout.AbsoluteContentSize.Y) or UDim2.new(1, 0, 0, 30) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+            end)
+            table.insert(searchableItems, { Name = tostring(dropText or "Dropdown"), Frame = f })
+            return { Refresh = function(_, list) optionsList = list or {}; build(optionsList) end }
+        end
+
+        function obj:TextBox(boxText, defaultText, placeholderText, cb)
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 30), Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+            local lbl = Create("TextLabel", { Size = UDim2.new(1, -110, 1, 0), Position = UDim2.new(0, 10, 0, 0), BackgroundTransparency = 1, Font = Enum.Font.GothamSemibold, Text = tostring(boxText or "Input"), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }); RegisterTheme(lbl, "TextColor3", "Text")
+            local inp = Create("TextBox", { Size = UDim2.new(0, 92, 0, 20), Position = UDim2.new(1, -98, 0.5, -10), Font = Enum.Font.Gotham, Text = tostring(defaultText or ""), PlaceholderText = tostring(placeholderText or "Type..."), TextSize = 10, ClearTextOnFocus = false, Parent = f }, { Create("UICorner", { CornerRadius = UDim.new(0, 5) }) })
+            RegisterTheme(inp, "BackgroundColor3", "Header"); RegisterTheme(inp, "TextColor3", "Text")
+            inp.FocusLost:Connect(function() if cb then task.spawn(cb, inp.Text) end end)
+            table.insert(searchableItems, { Name = tostring(boxText or "Input"), Frame = f })
+            return { Set = function(_, v) inp.Text = tostring(v or "") end, Get = function() return inp.Text end }
+        end
+
+        function obj:Keybind(bindText, defaultKey, cb)
+            local curKey = defaultKey or Enum.KeyCode.F
+            local listening = false
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 30), Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+            RegisterTheme(f, "BackgroundColor3", "Element")
+            local lbl = Create("TextLabel", { Size = UDim2.new(1, -70, 1, 0), Position = UDim2.new(0, 10, 0, 0), BackgroundTransparency = 1, Font = Enum.Font.GothamSemibold, Text = tostring(bindText or "Keybind"), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }); RegisterTheme(lbl, "TextColor3", "Text")
+            local kb = Create("TextButton", { Size = UDim2.new(0, 54, 0, 20), Position = UDim2.new(1, -60, 0.5, -10), Font = Enum.Font.GothamBold, Text = curKey.Name, TextSize = 10, Parent = f }, { Create("UICorner", { CornerRadius = UDim.new(0, 5) }) })
+            RegisterTheme(kb, "BackgroundColor3", "Header"); RegisterTheme(kb, "TextColor3", "Accent")
+            kb.MouseButton1Click:Connect(function() listening = true; kb.Text = "..." end)
+            UserInputService.InputBegan:Connect(function(input, gp)
+                if listening and input.UserInputType == Enum.UserInputType.Keyboard then
+                    listening = false; curKey = input.KeyCode; kb.Text = curKey.Name
+                elseif not gp and input.KeyCode == curKey and cb then
+                    task.spawn(cb, curKey)
+                end
+            end)
+            table.insert(searchableItems, { Name = tostring(bindText or "Keybind"), Frame = f })
+        end
+
+        function obj:CreateFolder(name)
+            local f = Create("Frame", { Size = UDim2.new(1, 0, 0, 32), AutomaticSize = Enum.AutomaticSize.Y, Parent = parentContainer }, { Create("UICorner", { CornerRadius = UDim.new(0, 8) }) })
+            RegisterTheme(f, "BackgroundColor3", "Header")
+            local inner = Create("Frame", { Size = UDim2.new(1, -10, 0, 0), Position = UDim2.new(0, 5, 0, 28), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, Parent = f })
+            Create("UIListLayout", { Padding = UDim.new(0, 5), Parent = inner })
+            local lbl = Create("TextLabel", { Size = UDim2.new(1, -10, 0, 24), Position = UDim2.new(0, 5, 0, 2), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = tostring(name), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Parent = f }); RegisterTheme(lbl, "TextColor3", "Text")
+            return AttachControls(inner)
+        end
+
+        return obj
+    end
+
+    function WindowObj:CreateTab(tabName)
+        local btn = Create("TextButton", { Size = UDim2.new(0, 86, 1, 0), Font = Enum.Font.GothamBold, Text = tostring(tabName), TextSize = 10, AutoButtonColor = false, Parent = TabBar }, { Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+        RegisterTheme(btn, "BackgroundColor3", "Element"); RegisterTheme(btn, "TextColor3", "Text")
+        local page = Create("ScrollingFrame", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ScrollBarThickness = 2, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false, Parent = PageHolder })
+        Create("UIListLayout", { Padding = UDim.new(0, 6), Parent = page })
+        local function Activate()
+            if activeTabPage then activeTabPage.Visible = false end
+            if activeTabBtn then RegisterTheme(activeTabBtn, "BackgroundColor3", "Element") end
+            page.Visible = true
+            RegisterTheme(btn, "BackgroundColor3", "Accent")
+            activeTabPage, activeTabBtn = page, btn
+        end
+        btn.MouseButton1Click:Connect(Activate)
+        if #tabs == 0 then Activate() end
+        table.insert(tabs, { Name = tabName, Button = btn, Page = page })
+        return AttachControls(page)
+    end
+
+    return WindowObj
 end
 
 return CustomUI
